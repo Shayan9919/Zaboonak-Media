@@ -20,11 +20,24 @@ log in `/tmp/media-setup.log`). Chrome is found by `tools/chrome.cjs` / `tools/c
 | `reels/audio/` | Voice lines and scores per reel, already recorded | voices: `SONIOX_API_KEY=… python3 reels/make_audio.py <reel>`; scores: `make_reel_scores.py`, `make_score.py` |
 | `opening/` | The app's opening animation | `npm run opening -- out/opening 1-71` → PNG frames |
 | `signin-film/` | Painted looping film behind the sign-in buttons | `npm run signin` → `out/signin-film/<layout>/` |
-| `brand/` | Logo | |
+| `brand/` | Logos and app artwork (see below) | |
+| `reference/` | Finished videos the owner approved: the look to match and build on | |
 | `out/` | Scratch renders (not committed) | |
 | `renders/` | Finished videos to keep: commit them here so the owner can download them from GitHub | |
 
 Preview any page: `npm run preview`, then open `/reels/<name>.html?t=5` to see one moment.
+
+## Brand and reference
+
+- `brand/logo.png`: the two speech bubbles (turquoise + yellow) with the smiling white face; `logo-mark.png` is the same with a see-through face; `app-icon-1024.png` is the store icon; `wordmark.png` is «زبونک» with the line «ترجمه همزمان، مکالمه آسان».
+- Colours: logo turquoise **#12AFBB** (the app's dark-mode accent), the logo yellow, dark navy text, near-black backgrounds with soft turquoise/amber glows (see the reel covers).
+- Fonts: Vazirmatn for Farsi, Manrope for English (both in `reels/`).
+- `brand/feature-art/`: the app's own feature illustrations (conversation, speech, phone translation, video translation, light and dark).
+- `reference/reels/`: the 7 Farsi feature reels + covers (conversation, speech, subtitles, dub, who, why, highlights). Their sources are in `reels/`.
+- `reference/story/`: the launch story for Instagram stories (with music).
+- `reference/opening/`: the opening animation as it ships in the app.
+- `reference/signin-film/`: the painted sign-in film (tall layout) and stills of each scene before and after the colour reveal. The owner approved this painted style after rejecting several others.
+- Watch a reference video before starting a new one in the same family: match its pacing, caption style, end card and sound level (-14 LUFS).
 
 ## Rules (from the owner)
 
