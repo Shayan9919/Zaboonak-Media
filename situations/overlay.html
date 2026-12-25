@@ -2,22 +2,12 @@
 <html lang="fa">
 <head>
 <meta charset="utf-8">
-<title>Zaboonak reel - Everyday situations (captions, app panels, end card)</title>
+<title>Zaboonak reel - Everyday situations (app panels, subtitles, end card)</title>
 <link rel="stylesheet" href="../reels/common.css">
 <style>
 html, body { background: transparent; }
 body.preview { background: #54433a; }
 .hide { opacity: 0; }
-
-/* captions: a stitched felt label */
-.tagline { position: absolute; left: 0; right: 0; top: 236px; display: flex; justify-content: center; }
-.felt { position: relative; padding: 26px 58px 30px; border-radius: 40px; background: #F6EBD6; color: #23313A; text-align: center;
-  font-family: Vazirmatn, sans-serif; direction: rtl; font-size: 54px; font-weight: 700; line-height: 1.5; max-width: 940px;
-  box-shadow: 0 22px 40px -14px rgba(20,8,0,.6), inset 0 -5px 0 rgba(120,80,40,.16), inset 0 4px 0 rgba(255,255,255,.7); }
-.felt::after { content: ''; position: absolute; inset: 11px; border: 4px dashed rgba(18,150,162,.55); border-radius: 30px; }
-.felt.y::after { border-color: rgba(222,150,10,.65); }
-.felt small { display: block; font-size: 33px; font-weight: 600; color: #0B8792; line-height: 1.5; }
-.felt.y small { color: #A86C00; }
 
 /* app panel */
 .panel { position: absolute; left: 70px; right: 70px; bottom: 372px; border-radius: 52px; padding: 30px 40px 38px;
@@ -33,9 +23,9 @@ body.preview { background: #54433a; }
 .turns { display: grid; } .turns > div { grid-area: 1 / 1; }
 
 /* subtitle floating over the film */
-#sub { position: absolute; left: 50%; border-radius: 28px; padding: 14px 34px 18px 34px; background: rgba(5,11,16,.86); white-space: nowrap;
-  border: 2px solid rgba(120,200,210,.35); display: flex; align-items: center; gap: 22px; direction: rtl; font-family: Vazirmatn, sans-serif; font-size: 50px; font-weight: 700; }
-#sub img { width: 56px; height: 56px; }
+.sub2 { position: absolute; left: 50%; border-radius: 28px; padding: 14px 34px 18px 34px; background: rgba(5,11,16,.86); white-space: nowrap;
+  border: 2px solid rgba(120,200,210,.35); display: flex; align-items: center; gap: 22px; direction: rtl; font-family: Vazirmatn, sans-serif; font-size: 46px; line-height: 1.5; font-weight: 700; bottom: 758px; }
+.sub2 img { width: 56px; height: 56px; }
 
 .tg { height: 84px; padding: 0 24px 0 28px; border-radius: 42px; border: 3px solid; display: flex; align-items: center; gap: 18px; font-size: 32px; font-weight: 700; margin-left: auto; }
 .sw { position: relative; width: 72px; height: 40px; border-radius: 20px; } .sw i { position: absolute; top: 5px; left: 5px; width: 30px; height: 30px; border-radius: 50%; background: #fff; }
@@ -43,38 +33,29 @@ body.preview { background: #54433a; }
 #finger { position: absolute; width: 120px; height: 120px; margin: -60px; border-radius: 50%; background: rgba(255,255,255,.4); border: 3px solid #fff; opacity: 0; }
 
 /* end card */
-#endbg { position: absolute; inset: 0; background: radial-gradient(900px 900px at 50% 38%, #17414b, #0a1d27 70%); }
-#end .name { margin-top: 18px; } #end img { width: 300px; height: 300px; }
+#end .name { margin-top: 18px; } #end { padding-top: 330px; text-shadow: 0 4px 24px rgba(5,10,40,.6); } #end img { width: 270px; height: 270px; }
 #end .tag { margin-top: 26px; } #end .sub { color: #B9CBD2; font-size: 36px; }
 </style>
 </head>
 <body>
-<div class="tagline"><div class="felt" id="c1"><div>دکتر حرف می&nbsp;زند،<br>شما متوجه نمی&nbsp;شوید؟</div></div></div>
-<div class="tagline"><div class="felt" id="c2"><small>مکالمه دوطرفه</small><div>به فارسی بخوانید و بشنوید</div></div></div>
-<div class="tagline"><div class="felt" id="c3"><small>مکالمه دوطرفه</small><div>فارسی بگویید، دکتر انگلیسی می&nbsp;شنود</div></div></div>
-<div class="tagline"><div class="felt y" id="c4"><div>استاد انگلیسی درس می&nbsp;دهد؟</div></div></div>
-<div class="tagline"><div class="felt y" id="c5"><small>حالت سخنرانی</small><div>درس را همان لحظه به فارسی بخوانید</div></div></div>
-<div class="tagline"><div class="felt" id="c6"><div>فیلم انگلیسی،<br>برای پدربزرگ و مادربزرگ؟</div></div></div>
-<div class="tagline"><div class="felt" id="c7"><small>زیرنویس زنده</small><div>زیرنویس فارسی، روی هر ویدیو</div></div></div>
-<div class="tagline"><div class="felt y" id="c8"><div>آموزش آشپزی به انگلیسی؟</div></div></div>
-<div class="tagline"><div class="felt y" id="c9"><small>دوبله ویدیو</small><div>همان ویدیو، با صدای فارسی</div></div></div>
-<div class="tagline"><div class="felt" id="c10"><div>هر جای زندگی،<br>به زبان خودتان</div></div></div>
-
 <div class="panel" id="pConv"><div class="ph"><img src="../brand/logo.png" alt="">Two-Way Conversation<span class="lang">English ⇄ Farsi</span></div>
   <div class="turns">
-    <div id="t1"><div class="src">Your tests look good. It's only a small infection.</div><div class="dst" data-w="جواب آزمایش هایتان خوب است. فقط یک عفونت ساده است."></div></div>
-    <div id="t2"><div class="src fa">کی خوب می&nbsp;شوم؟</div><div class="dst en" data-w="When will I get better?"></div></div>
-    <div id="t3"><div class="src">In about a week.</div><div class="dst" data-w="حدود یک هفته دیگر."></div></div>
+    <div id="t1"><div class="src">Hi! How can I help you today?</div><div class="dst" data-w="سلام! امروز چطور می&nbsp;توانم کمکتان کنم؟"></div></div>
+    <div id="t2"><div class="src fa">سلام. سرما خورده ام و گلویم خیلی درد می&nbsp;کند.</div><div class="dst en" data-w="Hi. I have a cold, and my throat really hurts."></div></div>
   </div></div>
 <div class="panel" id="pSpeech"><div class="ph"><img src="../brand/logo.png" alt="">Speech Mode<span class="lang">English → Farsi</span></div>
-  <div class="src">Every star you see tonight is light from the past.</div><div class="dst" data-w="هر ستاره ای که امشب می&nbsp;بینید، نوری از گذشته است."></div></div>
-<div id="sub"><img src="../brand/logo.png" alt=""><span>همه این سال&nbsp;ها منتظرت بودم.</span></div>
+  <div class="turns">
+    <div id="s1"><div class="src">Good morning, everyone. Today, we're talking about the heart.</div><div class="dst" data-w="صبح همگی بخیر. امروز درباره قلب صحبت می&nbsp;کنیم."></div></div>
+    <div id="s2"><div class="src">It beats about a hundred thousand times a day.</div><div class="dst" data-w="قلب روزی حدود صد هزار بار می&nbsp;تپد."></div></div>
+    <div id="s3"><div class="src">And it never takes a single day off.</div><div class="dst" data-w="و حتی یک روز هم استراحت نمی&nbsp;کند."></div></div>
+  </div></div>
+<div class="sub2" id="u1"><img src="../brand/logo.png" alt=""><span>باورم نمی&nbsp;شود که بعد از این همه سال،<br>دوباره اینجا ببینمت.</span></div>
+<div class="sub2" id="u2"><img src="../brand/logo.png" alt=""><span>بهت گفته بودم که برمی&nbsp;گردم.</span></div>
 <div class="panel" id="pDub"><div class="ph"><img src="../brand/logo.png" alt="">Video dubbing
   <div class="tg" id="tDub">Farsi dub<span class="sw"><i></i></span></div></div>
   <div class="wave" id="wave"></div></div>
 <div id="finger"></div>
 
-<div id="endbg"></div>
 <div id="end"><img src="../brand/logo.png" alt=""><div class="name">زبونک</div>
   <div class="tag">ترجمه همزمان، <span class="teal">مکالمه آسان</span></div><div class="sub">مکالمه · سخنرانی · زیرنویس · دوبله</div>
   <div class="stores" id="stores"></div><div class="sub" style="margin-top:34px">دانلود رایگان</div></div>
@@ -89,47 +70,37 @@ document.querySelectorAll('.dst').forEach(d => { d.words = R.words(d, d.dataset.
 const bars = Array.from({ length: 46 }, () => $('wave').appendChild(document.createElement('span')));
 
 window.READY = fetch('timeline.json').then(r => r.json()).then(T => {
-  const at = Object.fromEntries(T.shots.map(s => [s.id, s.at])), V = T.voices, dur = n => V[n].dur || 2.8;
+  const V = T.voices, C = T.cuts, end = n => V[n].at + V[n].dur;
   window.TIMELINE = T;
-  // caption / panel shown from a to b, popping in and lifting away
+  // shown from a to b, popping in and lifting away
   const show = (el, t, a, b, rise = 40) => { const i = back((t - a) / .45), o = out((t - b) / .25), on = t > a && t < b + .25;
     el.style.visibility = on ? '' : 'hidden'; el.style.opacity = on ? Math.min(clamp((t - a) / .2), 1 - o) : 0;
-    el.style.transform = `translateY(${(1 - i) * rise - o * 20}px) scale(${lerp(.9, 1, i)})`; };
-  const words = (id, t, a, b) => R.stream($(id).querySelector('.dst').words, t, a, b);
-  const dubTap = V.dub.at - .5;
-  // where the film's subtitle sits on the tablet
-  $('sub').style.top = (T.subTop || 1130) + 'px';
+    el.style.transform = `translateY(${(1 - i) * rise + o * 60}px) scale(${lerp(.9, 1, i)})`; };
+  const turn = (id, t, a, b, w0, w1) => { $(id).style.opacity = Math.min(out((t - a) / .2), 1 - out((t - b) / .2)); R.stream($(id).querySelector('.dst').words, t, w0, w1); };
 
   window.renderAt = t => {
-    show($('c1'), t, .15, at['1b'] - .5, 30);   show($('c2'), t, at['1b'], V.pat.at - .3);
-    show($('c3'), t, V.pat.at, at['2a'] - .25); show($('c4'), t, at['2a'] + .1, at['2b'] - .35);
-    show($('c5'), t, at['2b'], at['3a'] - .25); show($('c6'), t, at['3a'] + .1, at['3b'] - .35);
-    show($('c7'), t, at['3b'], at['4a'] - .25); show($('c8'), t, at['4a'] + .1, dubTap - .35);
-    show($('c9'), t, dubTap, at['5'] - .25);    show($('c10'), t, at['5'] + .9, T.end - .1);
+    show($('pConv'), t, V.appfa.at - .5, C.class - .75, 160);
+    turn('t1', t, 0, V.pat.at - .2, V.appfa.at, end('appfa') - .7);
+    turn('t2', t, V.pat.at, 99, V.appen.at, end('appen') - .7);
+    show($('pSpeech'), t, V.prof1.at + .4, C.living - .8, 160);
+    turn('s1', t, 0, V.prof2.at - .15, V.prof1.at + 1, end('prof1') + .1);
+    turn('s2', t, V.prof2.at, V.prof3.at - .15, V.prof2.at + .7, end('prof2') + .2);
+    turn('s3', t, V.prof3.at, 99, V.prof3.at + .6, end('prof3') - .3);
+    [['u1', V.lady.at + .3, V.man.at - .1], ['u2', V.man.at + .1, end('man') + .35]].forEach(([id, a, b]) => { const e = $(id), i = out((t - a) / .25);
+      e.style.opacity = Math.min(i, 1 - out((t - b) / .2)); e.style.transform = `translateX(-50%) translateY(${(1 - i) * 20}px)`; });
 
-    show($('pConv'), t, V.app1.at - .3, at['2a'] - .25, 160);
-    [['t1', V.app1.at - .1, V.pat.at - .2], ['t2', V.pat.at - .05, V.doc2.at + .1], ['t3', V.doc2.at + .25, 99]].forEach(([id, a, b]) => {
-      $(id).style.opacity = Math.min(out((t - a) / .2), 1 - out((t - b) / .2)); });
-    words('t1', t, V.app1.at, V.app1.at + dur('app1') * .8); words('t2', t, V.app2.at, V.app2.at + dur('app2') * .7);
-    words('t3', t, V.doc2.at + .7, V.doc2.at + 1.5);
-    show($('pSpeech'), t, V.prof.at + .3, at['3a'] - .25, 160); words('pSpeech', t, V.prof.at + 1.1, V.prof.at + dur('prof') + .9);
-
-    const f = V.film.at, s = $('sub'), k = Math.min(out((t - f - .45) / .25), 1 - out((t - at['4a'] + .25) / .2));
-    s.style.opacity = k; s.style.transform = `translateX(-50%) translateY(${(1 - out((t - f - .45) / .3)) * 20}px)`;
-
-    show($('pDub'), t, V.chef.at, at['5'] - .25, 160);
-    const on = t >= dubTap + .08, g = $('tDub'); g.style.borderColor = on ? '#3FC4CE' : 'rgba(160,190,200,.35)'; g.style.color = on ? '#3FC4CE' : '#fff';
+    show($('pDub'), t, V.guide.at - .3, C.house - .5, 160);
+    const on = t >= T.tap + .08, g = $('tDub'); g.style.borderColor = on ? '#3FC4CE' : 'rgba(160,190,200,.35)'; g.style.color = on ? '#3FC4CE' : '#fff';
     const sw = g.querySelector('.sw'); sw.style.background = on ? '#12AFBB' : 'rgba(255,255,255,.2)';
-    sw.firstChild.style.transform = `translateX(${32 * out((t - dubTap - .05) / .2)}px)`;
-    const talk = n => clamp((t - V[n].at) / .15) * clamp((V[n].at + dur(n) - t) / .15), lv = Math.max(talk('chef'), talk('dub'), 0);
+    sw.firstChild.style.transform = `translateX(${32 * out((t - T.tap - .05) / .2)}px)`;
+    const talk = n => clamp((t - V[n].at) / .15) * clamp((end(n) - t) / .15), lv = Math.max(talk('guide'), talk('dub'), 0);
     bars.forEach((b, i) => { const w = Math.abs(Math.sin(t * 9 + i * .9) * Math.sin(t * 5.3 + i * .37)) * (.45 + .55 * Math.sin((i + .5) / 46 * Math.PI));
       b.style.height = 8 + 80 * lv * w + 'px'; b.style.background = on ? '#3FC4CE' : '#7F8F99'; });
-    const fk = (t - dubTap) / .5, r = sw.getBoundingClientRect(), fg = $('finger');
+    const fk = (t - T.tap) / .5, r = sw.getBoundingClientRect(), fg = $('finger');
     fg.style.left = r.left + r.width / 2 + 'px'; fg.style.top = r.top + r.height / 2 + 'px';
     fg.style.opacity = fk > 0 && fk < 1 ? 1 - fk : 0; fg.style.transform = `scale(${lerp(.5, 1.3, out(fk))})`;
 
-    $('endbg').style.opacity = .96 * out((t - T.end) / .6);
-    const e = out((t - T.end - .25) / .6); $('end').style.opacity = e; $('end').style.transform = `translateY(${(1 - e) * 40}px)`;
+    const e = out((t - C.end - .9) / .7); $('end').style.opacity = e; $('end').style.transform = `translateY(${(1 - e) * 50}px)`;
   };
   const q = new URLSearchParams(location.search);
   if (!q.has('capture')) { document.body.className = 'preview'; const t0 = performance.now();

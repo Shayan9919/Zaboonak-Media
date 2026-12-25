@@ -1,28 +1,76 @@
 {
-  "total": 58,
-  "cover": 21.5,
-  "shots": [
-    { "id": "1a", "at": 0,    "from": 0 },
-    { "id": "1b", "at": 4.8,  "from": 0 },
-    { "id": "1c", "at": 9.4,  "from": 0 },
-    { "id": "2a", "at": 14.2, "from": 0 },
-    { "id": "2b", "at": 19,   "from": 0 },
-    { "id": "3a", "at": 24.6, "from": 0 },
-    { "id": "3b", "at": 30,   "from": 0 },
-    { "id": "4a", "at": 34.8, "from": 0 },
-    { "id": "4b", "at": 40.6, "from": 0 },
-    { "id": "5",  "at": 46.4, "from": 0 }
-  ],
-  "end": 52.8,
+  "total": 58.4,
+  "cover": 9.6,
+  "bar": 3.2,
+  "cuts": {
+    "class": 16.0,
+    "living": 27.2,
+    "bedroom": 36.8,
+    "house": 46.4,
+    "end": 52.8
+  },
+  "tap": 41.8,
   "voices": {
-    "doc1":  { "at": 0.4 },
-    "app1":  { "at": 4.4 },
-    "pat":   { "at": 7.9 },
-    "app2":  { "at": 9.5 },
-    "doc2":  { "at": 11.3 },
-    "prof":  { "at": 14.8 },
-    "film":  { "at": 30.7 },
-    "chef":  { "at": 35.3 },
-    "dub":   { "at": 39.0 }
+    "doc": {
+      "at": 0.5,
+      "file": "conversation/a_en.wav",
+      "dur": 1.886
+    },
+    "appfa": {
+      "at": 3.0,
+      "file": "conversation/a_fa.wav",
+      "dur": 3.366
+    },
+    "pat": {
+      "at": 7.0,
+      "file": "conversation/b_fa.wav",
+      "dur": 4.053
+    },
+    "appen": {
+      "at": 11.5,
+      "file": "conversation/b_en.wav",
+      "dur": 3.828
+    },
+    "prof1": {
+      "at": 16.9,
+      "file": "speech/s1.wav",
+      "dur": 3.625,
+      "fx": "aecho=0.85:0.7:47|83:0.16|0.09"
+    },
+    "prof2": {
+      "at": 21.1,
+      "file": "speech/s2.wav",
+      "dur": 2.46,
+      "fx": "aecho=0.85:0.7:47|83:0.16|0.09"
+    },
+    "prof3": {
+      "at": 24.2,
+      "file": "speech/s3.wav",
+      "dur": 2.471,
+      "fx": "aecho=0.85:0.7:47|83:0.16|0.09"
+    },
+    "lady": {
+      "at": 29.0,
+      "file": "subtitles/v1.wav",
+      "dur": 3.891,
+      "fx": "highpass=f=260,lowpass=f=4300"
+    },
+    "man": {
+      "at": 33.5,
+      "file": "subtitles/v2.wav",
+      "dur": 0.999,
+      "fx": "highpass=f=260,lowpass=f=4300"
+    },
+    "guide": {
+      "at": 38.0,
+      "file": "dub/d_en.wav",
+      "dur": 3.315,
+      "fx": "highpass=f=160,lowpass=f=6500"
+    },
+    "dub": {
+      "at": 42.4,
+      "file": "dub/d_fa.wav",
+      "dur": 3.334
+    }
   }
 }
