@@ -10,6 +10,6 @@ pkg_check_modules(BULLET REQUIRED IMPORTED_TARGET bullet)
 find_package(embree 4 REQUIRED)
 find_package(OpenMP REQUIRED)
 find_package(OpenImageDenoise 2 REQUIRED)       # scripts/setup-studio.sh downloads it
-add_executable(zstudio src/main.cpp src/shape.cpp src/render.cpp src/canvas.cpp src/flip.cpp)
+add_executable(zstudio src/main.cpp src/shape.cpp src/render.cpp src/canvas.cpp src/flip.cpp src/offer.cpp)
 target_compile_options(zstudio PRIVATE -O3 -march=native -ffast-math -Wall)
 target_link_libraries(zstudio PRIVATE PkgConfig::TEXT PkgConfig::BULLET embree OpenMP::OpenMP_CXX OpenImageDenoise)

@@ -1,21 +1,23 @@
 #!/usr/bin/env bash
 # Builds the C++ renderer and makes a finished reel with its music and cover:
-#   npm run studio -- flip              → out/studio/zaboonak-flip-FA.mp4 + cover (about 45 minutes on 4 cores)
-#   npm run studio -- flip preview      small and rough, a few minutes
+#   npm run studio -- offer             → out/studio/zaboonak-offer-FA.mp4 + cover (30 s of film takes about 80 minutes on 4 cores)
+#   npm run studio -- offer preview     small and rough, a few minutes
+# Films: flip, offer.
 # The picture is made in parts of 47 frames. After a stop, run it again: finished parts are kept
 # as long as the renderer and its assets have not changed.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 FILM=${1:-flip}; MODE=${2:-final}
-FRAMES=564; [ "$FILM" = flip ] || { echo "No film called $FILM" >&2; exit 1; }
 
 bash scripts/setup-studio.sh
 cmake -S studio -B studio/build -DCMAKE_PREFIX_PATH="$PWD/studio/third_party/oidn-2.3.3.x86_64.linux" >/dev/null
 cmake --build studio/build -j"$(nproc)" | tail -1
 
+FRAMES=$(studio/build/zstudio "$FILM" frames)
+
 if [ "$MODE" = preview ]; then SIZE=(--scale .3 --spp 4); NAME=zaboonak-$FILM-FA-preview; else SIZE=(--spp 8); NAME=zaboonak-$FILM-FA; fi
 KEY=$(cat studio/build/zstudio studio/assets/* | sha256sum | cut -c1-12)
-PARTS=out/studio/parts-$MODE-$KEY
+PARTS=out/studio/parts-$FILM-$MODE-$KEY
 mkdir -p "$PARTS"
 : > "$PARTS/list.txt"
 for ((f = 0; f < FRAMES; f += 47)); do

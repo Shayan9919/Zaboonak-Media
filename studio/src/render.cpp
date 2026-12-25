@@ -64,6 +64,7 @@ struct Renderer::Impl {
   struct Geo { Mesh m; RTCScene scene; };
   RTCDevice dev;
   oidn::DeviceRef oidnDev;
+  std::vector<Image> pictures;
   std::vector<Geo> geo;       // geo[0] is the backdrop
 
   RTCScene build(const Mesh& m) {
@@ -107,7 +108,14 @@ struct Renderer::Impl {
     return s;
   }
 
-  struct Hit { bool ok; V3 p, n, ng, color; float rough; bool set; };
+  struct Hit { bool ok; V3 p, n, ng, color; float rough; bool set; float glow; };
+
+  static V3 sample(const Image& im, float u, float v) {
+    float x = clamp01(u) * (im.w - 1), y = clamp01(v) * (im.h - 1);
+    int i = std::min(int(x), im.w - 2), j = std::min(int(y), im.h - 2);
+    const V3* p = &im.px[size_t(j) * im.w + i];
+    return mix(mix(p[0], p[1], x - i), mix(p[im.w], p[im.w + 1], x - i), y - j);
+  }
 
   Hit trace(const Slice& s, V3 o, V3 d) const {
     RTCRayHit q;
@@ -120,11 +128,15 @@ struct Renderer::Impl {
     const Mesh& m = geo[ob.mesh].m;
     auto t = m.tri[q.hit.primID];
     float u = q.hit.u, v = q.hit.v;
-    Hit h{true, o + d * q.ray.tfar, ob.xf.normal(m.nrm[t.a] * (1 - u - v) + m.nrm[t.b] * u + m.nrm[t.c] * v), {}, ob.color, ob.rough, false};
+    Hit h{true, o + d * q.ray.tfar, ob.xf.normal(m.nrm[t.a] * (1 - u - v) + m.nrm[t.b] * u + m.nrm[t.c] * v), {}, ob.color, ob.rough, false, ob.glow};
     h.ng = ob.xf.normal({q.hit.Ng_x, q.hit.Ng_y, q.hit.Ng_z});
     if (dot(h.ng, d) > 0) h.ng = -h.ng;
     if (dot(h.n, h.ng) < 0) h.n = -h.n;
     if (dot(h.n, d) > -.02f) h.n = normalize(h.n - d * (dot(h.n, d) + .02f));
+    if (ob.picture >= 0 && q.hit.Ng_z / std::sqrt(q.hit.Ng_x * q.hit.Ng_x + q.hit.Ng_y * q.hit.Ng_y + q.hit.Ng_z * q.hit.Ng_z) > .8f) {
+      V3 at = m.pos[t.a] * (1 - u - v) + m.pos[t.b] * u + m.pos[t.c] * v;
+      h.color = sample(pictures[ob.picture], at.x / ob.pictureSize.x + .5f, .5f - at.y / ob.pictureSize.y);
+    }
     if (q.hit.instID[0] == 0) {
       const Backdrop& b = s.world.set;
       V3 r = h.p - b.from;
@@ -157,7 +169,7 @@ struct Renderer::Impl {
     V3 p = h.p + h.ng * 2e-3f;
     V3 e = direct(s, h, p, rnd, 0) + LIGHTS[1].irradiance * (.5f * std::max(0.f, dot(h.n, LIGHTS[1].dir)) / PI);
     float open = .55f + .45f * smooth(0, 1.6f, h.p.y);
-    return h.color * (e + sky(h.n) * (.72f * open));
+    return h.color * (e + sky(h.n) * (.72f * open) + V3{1, 1, 1} * h.glow);
   }
 
   V3 shade(const Slice& s, const Hit& h, V3 d, Sampler& rnd) const {
@@ -165,7 +177,7 @@ struct Renderer::Impl {
     V3 e = direct(s, h, o, rnd, 0) + direct(s, h, o, rnd, 1);
     V3 g = cosineDir(h.n, rnd.next());
     if (dot(g, h.ng) > 0) e += bounce(s, o, g, rnd, false);
-    V3 c = h.color * e;
+    V3 c = h.color * (e + V3{1, 1, 1} * h.glow);
     if (h.set) return c;
     V3 m = ggxHalf(h.n, h.rough, rnd.next()), r = reflect(d, m);
     if (dot(r, h.ng) <= 0) r = reflect(d, h.n);
@@ -204,6 +216,13 @@ Renderer::~Renderer() = default;
 int Renderer::add(const Mesh& m) {
   d->geo.push_back({m, d->build(m)});
   return int(d->geo.size()) - 1;
+}
+
+int Renderer::addPicture(int w, int h, std::vector<V3> linear) {
+  Image im(w, h);
+  im.px = std::move(linear);
+  d->pictures.push_back(std::move(im));
+  return int(d->pictures.size()) - 1;
 }
 
 Image Renderer::render(const std::function<World(double)>& world, double t, double shutter, int w, int h, int spp) {

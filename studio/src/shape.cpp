@@ -95,6 +95,14 @@ std::vector<Shape> shapeWords(const std::string& text, Weight weight) {
     arabic |= c >= 0x600 && c < 0x780;
     noto |= (c >= 0x400 && c < 0x530) || (c >= 0x3040 && c < 0xA000) || (c >= 0xAC00 && c < 0xD7B0);
   }
+  // Farsi runs right to left but its numbers left to right: turn each number round before shaping, so ۱۰ reads as ten.
+  auto digit = [](uint32_t c) { return (c >= 0x6F0 && c <= 0x6F9) || (c >= '0' && c <= '9'); };
+  if (arabic) for (size_t i = 0; i < cps.size(); i++) {
+    size_t j = i;
+    while (j < cps.size() && digit(cps[j])) j++;
+    std::reverse(cps.begin() + i, cps.begin() + j);
+    if (j > i) i = j - 1;
+  }
   static const char* names[] = {"Medium", "SemiBold", "Bold"};
   std::string file = noto ? "studio/assets/NotoSansCJK-subset.otf"
                          : std::string("reels/") + (arabic ? "Vazirmatn-" : "Manrope-") + names[int(weight)] + ".ttf";

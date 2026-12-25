@@ -5,7 +5,6 @@ Scene changes in who.html / highlights.html sit on these bar lines.
   python3 make_reel_scores.py who out.wav          26.3 s, bar 1.6 s from 0
   python3 make_reel_scores.py highlights out.wav   26.9 s, bar 2.0 s from 1.0
   python3 make_reel_scores.py why out.wav          23.1 s, bar 1.6 s from 0
-  python3 make_reel_scores.py flip out.wav         18.8 s, bar 1.6 s from 0 (the 3D reel, studio/src/flip.cpp)
 """
 import sys
 import wave
@@ -15,8 +14,8 @@ from scipy.signal import butter, fftconvolve, sosfilt
 
 SR = 48000
 REEL = sys.argv[1]
-LEN = {'who': 26.6, 'highlights': 27.2, 'why': 23.4, 'flip': 18.8}[REEL]
-BAR, OFF = {'who': (1.6, 0.0), 'highlights': (2.0, 1.0), 'why': (1.6, 0.0), 'flip': (1.6, 0.0)}[REEL]
+LEN = {'who': 26.6, 'highlights': 27.2, 'why': 23.4}[REEL]
+BAR, OFF = {'who': (1.6, 0.0), 'highlights': (2.0, 1.0), 'why': (1.6, 0.0)}[REEL]
 N = int(LEN * SR)
 rng = np.random.default_rng(7)
 DRY = np.zeros((N, 2))
@@ -131,18 +130,6 @@ def drone(m, d):
     x = np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * 2 * f * t)
     env = np.minimum(t / 0.25, 1) * np.clip((d - t) / 0.6, 0, 1)
     return x * env * 0.22
-
-
-def whoosh(d=0.6):
-    t = tt(d)
-    return filt(rng.standard_normal(len(t)), 'bandpass', [350, 2600]) * np.sin(np.pi * t / d) ** 3 * 0.3
-
-
-def thud(size=1.0):
-    t = tt(0.35)
-    f = 70 + 90 * np.exp(-t * 40)
-    knock = filt(rng.standard_normal(len(t)), 'bandpass', [200, 1400]) * np.exp(-t * 70) * 0.5
-    return (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 14) + knock) * 0.45 * size
 
 
 # ---------- building blocks, one bar each ----------
@@ -292,48 +279,6 @@ elif REEL == 'why':
     roll(11, beats=2)
     finale(12)
     shape_t, shape_v = [0, 3.2, 9.6, LEN], [0.82, 0.88, 1.0, 1.0]
-elif REEL == 'flip':
-    # other languages rain down (bars 0-1): piano and strings, uneasy, building
-    for bar, ch in ((0, A), (1, F)):
-        bed(ch, bar, 0.85, 2000)
-        arp(ch, bar, 0.55)
-        ost(ch, bar, 0.3 + 0.2 * bar, 0.5 + 0.25 * bar)
-    add(WET, piano(45, 3, 0.9), 0.0, 1.0)
-    for m, at, v in [(76, 0.0, 0.9), (81, bt(0, 1), 1.0), (79, bt(0, 3), 0.85), (84, bt(1, 0), 1.0), (83, bt(1, 2), 0.9), (86, bt(1, 3), 0.9)]:
-        add(WET, piano(m, 2.4, v), at, 0.85, 0.2)
-    for i in range(6):                              # the last bubbles landing on the heap
-        add(DRY, thud(0.8), 0.12 + i * 0.3, 1.0, (-0.4, 0.4)[i % 2])
-    roll(1, beats=2)
-    # every bubble flips to Farsi (bars 2-3): the drop, C major
-    full(C, 2, 1.1, 3400, cym=True)
-    full(G, 3, 0.85, 3400, hit=False)
-    # said in Farsi, heard in theirs (bars 4-5)
-    full(A, 4, 1.0, 3200, cym=True)
-    full(F, 5, 0.85, 3200, hit=False)
-    for bar, ch in ((2, C), (3, G), (4, A), (5, F)):
-        ost(ch, bar, 0.75)
-        drums(bar, 0.95, busy=bar >= 4)
-    lead([(84, 2, 0, 2), (88, 2, 2, 2), (86, 3, 0, 2), (83, 3, 2, 2),
-          (81, 4, 0, 2), (84, 4, 2, 2), (88, 5, 0, 2), (86, 5, 2, 2)], 1.15)
-    # the conversation (bars 6-8): back to piano and strings, warm, then a long climb
-    for bar, ch in ((6, C), (7, A), (8, F)):
-        bed(ch, bar, 0.95, 2400)
-        arp(ch, bar, 0.6)
-        ost(ch, bar, 0.25 + 0.2 * (bar - 6), 0.4 + 0.25 * (bar - 6))
-        add(DRY, drum(70), bt(bar), 0.6)
-    lead([(79, 6, 0, 2), (84, 6, 2, 2), (83, 7, 0, 2), (81, 7, 2, 2), (84, 8, 0, 2), (86, 8, 2, 2)], 0.9)
-    roll(8, beats=3)
-    # the two bubbles meet: the logo (bar 9)
-    finale(9)
-    full(C, 9, 1.1, 3800, hit=False)
-    for i, m in enumerate((48, 60, 64, 67, 72)):     # the last chord rings on under the end card
-        add(WET, strings(m, 2.4, att=0.5, rel=1.4, bright=2400), bt(10), 0.75, (i - 2) * 0.25)
-    for k, m in enumerate((72, 76, 79, 84)):
-        add(WET, piano(m, 2.6, 0.7), bt(10, k * 0.5), 0.8, 0.2)
-    for at, g in [(3.05, 1.3), (3.5, 0.9), (3.8, 0.8), (4.1, 0.6), (6.15, 1.3), (7.1, 0.9), (7.9, 0.9), (8.7, 0.9),
-                  (9.45, 1.2), (10.65, 0.8), (11.65, 0.8), (12.8, 0.8), (13.85, 1.4)]:
-        add(WET, whoosh(), at, g, rng.uniform(-0.4, 0.4))
-    shape_t, shape_v = [0, 3.0, 3.2, 9.6, 14.0, 14.4, LEN], [0.85, 0.9, 1.0, 0.92, 1.0, 1.0, 0.95]
 else:
     # pickup (0-1 s) and hook (bar 0): piano and a rising pulse, from the first second
     add(DRY, drone(33, 3.2), 0.0, 1.0)

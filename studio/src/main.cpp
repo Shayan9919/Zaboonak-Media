@@ -1,6 +1,7 @@
 // Renders a film, or part of one:
 //   zstudio flip out.mp4 [--scale 1] [--spp 6] [--from 0] [--to N]      silent video of frames from..to-1
 //   zstudio flip out.png --at 5.2 [--scale .5]                          one moment
+//   zstudio flip frames                                                 how many frames it has
 //   zstudio flip sheet.png --sheet 0.5,1.2,3.4 [--scale .25]            contact sheet
 #include <cstdio>
 #include <cstdlib>
@@ -22,8 +23,9 @@ int main(int argc, char** argv) try {
 
   setFontRoot(root);
   Renderer renderer;
-  if (name != "flip") throw std::runtime_error("no film called " + name);
-  auto film = makeFlip(renderer, root);
+  if (name != "flip" && name != "offer") throw std::runtime_error("no film called " + name);
+  auto film = name == "flip" ? makeFlip(renderer, root) : makeOffer(renderer, root);
+  if (out == "frames") { std::cout << std::lround(film->duration * FPS) << "\n"; return 0; }
 
   auto picture = [&](double t) {
     Image im = renderer.render([&](double s) { return film->world(s); }, t, .55 / FPS, w, h, spp);

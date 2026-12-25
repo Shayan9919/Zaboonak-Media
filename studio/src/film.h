@@ -12,3 +12,4 @@ struct Film {
 };
 
 std::unique_ptr<Film> makeFlip(Renderer&, const std::string& repoRoot);
+std::unique_ptr<Film> makeOffer(Renderer&, const std::string& repoRoot);

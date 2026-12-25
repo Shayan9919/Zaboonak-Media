@@ -10,6 +10,9 @@ struct Object {
   Xf xf;
   V3 color;               // linear albedo
   float rough = .24f;     // gloss of the clear coat
+  int picture = -1;       // addPicture() id shown on the side facing +z, `pictureSize` wide and high (mesh units)
+  V2 pictureSize;
+  float glow = 0;         // light given off, as a share of the colour
 };
 
 struct Camera {
@@ -37,6 +40,7 @@ class Renderer {
   Renderer();
   ~Renderer();
   int add(const Mesh&);
+  int addPicture(int w, int h, std::vector<V3> linear);
   // Renders the shutter interval around t: `world(time)` is sampled at several moments, giving true motion blur.
   Image render(const std::function<World(double)>& world, double t, double shutter, int w, int h, int spp);
  private:
