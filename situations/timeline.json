@@ -1,0 +1,76 @@
+{
+  "total": 58.4,
+  "cover": 9.6,
+  "bar": 3.2,
+  "cuts": {
+    "class": 16.0,
+    "living": 27.2,
+    "bedroom": 36.8,
+    "house": 46.4,
+    "end": 52.8
+  },
+  "tap": 41.8,
+  "voices": {
+    "doc": {
+      "at": 0.5,
+      "file": "conversation/a_en.wav",
+      "dur": 1.886
+    },
+    "appfa": {
+      "at": 3.0,
+      "file": "conversation/a_fa.wav",
+      "dur": 3.366
+    },
+    "pat": {
+      "at": 7.0,
+      "file": "conversation/b_fa.wav",
+      "dur": 4.053
+    },
+    "appen": {
+      "at": 11.5,
+      "file": "conversation/b_en.wav",
+      "dur": 3.828
+    },
+    "prof1": {
+      "at": 16.9,
+      "file": "speech/s1.wav",
+      "dur": 3.625,
+      "fx": "aecho=0.85:0.7:47|83:0.16|0.09"
+    },
+    "prof2": {
+      "at": 21.1,
+      "file": "speech/s2.wav",
+      "dur": 2.46,
+      "fx": "aecho=0.85:0.7:47|83:0.16|0.09"
+    },
+    "prof3": {
+      "at": 24.2,
+      "file": "speech/s3.wav",
+      "dur": 2.471,
+      "fx": "aecho=0.85:0.7:47|83:0.16|0.09"
+    },
+    "lady": {
+      "at": 29.0,
+      "file": "subtitles/v1.wav",
+      "dur": 3.891,
+      "fx": "highpass=f=260,lowpass=f=4300"
+    },
+    "man": {
+      "at": 33.5,
+      "file": "subtitles/v2.wav",
+      "dur": 0.999,
+      "fx": "highpass=f=260,lowpass=f=4300"
+    },
+    "guide": {
+      "at": 38.0,
+      "file": "dub/d_en.wav",
+      "dur": 3.315,
+      "fx": "highpass=f=160,lowpass=f=6500"
+    },
+    "dub": {
+      "at": 42.4,
+      "file": "dub/d_fa.wav",
+      "dur": 3.334
+    }
+  }
+}
