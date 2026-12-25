@@ -43,6 +43,15 @@ REELS = {
         ('d_en', 'tts-rt-v2', 'Ruby', 'en', "Let's walk down these colourful streets, all the way to the harbour."),
         ('d_fa', *APP, 'fa', 'بیایید از کوچه های رنگارنگ به سمت بندر برویم.'),
     ],
+    # everyday spoken Farsi, the way read-aloud talks; used by earphones/
+    'earphones': [
+        ('e0', 'tts-rt-v2', 'Brooke', 'en', 'Hey! I come here all the time. I love this place.'),
+        ('e1', 'tts-rt-v2', 'Brooke', 'en', "You have to try the chocolate cake. It's so good!"),
+        ('f1', *APP, 'fa', 'حتماً باید کیک شکلاتیش رو امتحان کنی، خیلی خوشمزه ست!'),
+        ('t0', 'tts-rt-v2', 'Walter', 'en', 'Alright everyone, look up.'),
+        ('t1', 'tts-rt-v2', 'Walter', 'en', "The light you're seeing left that star hundreds of years ago."),
+        ('f2', *APP, 'fa', 'این نوری که می بینین، صدها سال پیش از اون ستاره راه افتاده.'),
+    ],
 }
 SR = 48000
 HERE = Path(__file__).resolve().parent

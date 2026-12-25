@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<title>Zaboonak reel - Read aloud through earphones (app panels, end card)</title>
+<link rel="stylesheet" href="../reels/common.css">
+<style>
+html, body { background: transparent; }
+#p2 { bottom: 285px; }
+body.preview { background: #54433a; }
+.panel { position: absolute; left: 70px; right: 70px; bottom: 330px; border-radius: 52px; padding: 30px 40px 34px;
+  background: linear-gradient(rgba(10,20,27,.95), rgba(5,11,16,.96)); border: 2px solid rgba(120,200,210,.28); box-shadow: 0 40px 70px -20px rgba(0,0,0,.75); }
+.ph { display: flex; align-items: center; gap: 18px; height: 66px; font-size: 31px; font-weight: 700; }
+.ph img { width: 62px; height: 62px; } .ph .lang { margin-left: auto; }
+.src { font-size: 30px; white-space: nowrap; letter-spacing: -.01em; line-height: 1.4; color: #9FB0BB; font-weight: 500; margin-top: 20px; min-height: 45px; }
+.dst { font-family: Vazirmatn, sans-serif; direction: rtl; text-align: right; font-size: 48px; line-height: 1.6; font-weight: 700; margin-top: 8px; min-height: 154px; }
+.ra { display: flex; align-items: center; gap: 20px; height: 84px; margin-top: 20px; padding: 0 30px; border-radius: 42px; font-size: 32px; font-weight: 700; border: 3px solid; }
+.ra .bars2 { margin-left: auto; display: flex; align-items: center; gap: 7px; height: 56px; } .ra .bars2 span { width: 7px; border-radius: 4px; background: var(--teal-bright); }
+#end { justify-content: flex-start; padding-top: 340px; text-shadow: 0 4px 24px rgba(3,14,24,.6); } #end img { width: 270px; height: 270px; }
+#end .tag { margin-top: 26px; font-size: 62px; } #end .sub { color: #B9D3DA; font-size: 36px; margin-top: 20px; } #end .stores { margin-top: 48px; }
+</style>
+</head>
+<body>
+<div class="panel" id="p1"><div class="ph"><img src="../brand/logo.png" alt="">Two-Way Conversation<span class="lang">English ⇄ Farsi</span></div>
+  <div class="src">You have to try the chocolate cake. It's so good!</div><div class="dst" data-w="حتماً باید کیک شکلاتیش رو امتحان کنی، خیلی خوشمزه ست!"></div><div class="ra"></div></div>
+<div class="panel" id="p2"><div class="ph"><img src="../brand/logo.png" alt="">Speech Mode<span class="lang">English → Farsi</span></div>
+  <div class="src">The light you're seeing left that star hundreds of years ago.</div><div class="dst" data-w="این نوری که می&nbsp;بینین، صدها سال پیش از اون ستاره راه افتاده."></div><div class="ra"></div></div>
+
+<div id="end"><img src="../brand/logo.png" alt=""><div class="name">زبونک</div>
+  <div class="tag">هر چی بگن،<br><span class="teal">تو به فارسی بشنو</span></div><div class="sub">ترجمه همزمان، مستقیم تو هدفونت</div>
+  <div class="stores" id="stores"></div><div class="sub" style="margin-top:30px">دانلود رایگان</div></div>
+
+<script>window.ENV = {};</script>
+<script src="../reels/common.js"></script>
+<script>
+const { $, out, clamp, lerp, back } = R;
+$('stores').innerHTML = `<div class="store">${R.icon('apple')}<div><small>دانلود از</small><b>App Store</b></div></div>
+  <div class="store">${R.icon('play')}<div><small>دریافت از</small><b>Google Play</b></div></div>`;
+document.querySelectorAll('.dst').forEach(d => { d.words = R.words(d, d.dataset.w); });
+document.querySelectorAll('.ra').forEach(d => { d.innerHTML = `<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.8" y="13.5" width="4.4" height="7" rx="2.1"/><rect x="16.8" y="13.5" width="4.4" height="7" rx="2.1"/></svg>Read aloud<div class="bars2"></div>`;
+  d.bars = Array.from({ length: 22 }, () => d.querySelector('.bars2').appendChild(document.createElement('span'))); });
+
+window.READY = fetch('timeline.json').then(r => r.json()).then(T => {
+  const V = T.voices, C = T.cuts, end = n => V[n].at + V[n].dur;
+  const show = (el, t, a, b) => { const i = back((t - a) / .45), o = out((t - b) / .25), on = t > a && t < b + .25;
+    el.style.visibility = on ? '' : 'hidden'; el.style.opacity = on ? Math.min(clamp((t - a) / .2), 1 - o) : 0; el.style.transform = `translateY(${(1 - i) * 160 + o * 60}px) scale(${lerp(.9, 1, i)})`; };
+  // the sentence is heard, its translation is written, then the earphone reads it word by word
+  const panel = (id, t, en, fa, b) => { const p = $(id); show(p, t, V[en].at - .1, b); p.querySelector('.src').style.opacity = out((t - V[en].at - .35) / .3);
+    R.stream(p.querySelector('.dst').words, t, end(en) - .75, end(en) - .05, V[fa].at, V[fa].dur);
+    const x = p.querySelector('.ra'), on = t > V[fa].at - .1 && t < end(fa) + .1, lv = clamp((t - V[fa].at) / .15) * clamp((end(fa) - t) / .15);
+    x.style.color = on ? '#3FC4CE' : '#C9D5DB'; x.style.borderColor = on ? '#3FC4CE' : 'rgba(160,190,200,.3)'; x.style.background = on ? 'rgba(18,175,187,.16)' : 'transparent';
+    x.bars.forEach((s, i) => { s.style.height = 7 + 46 * lv * Math.abs(Math.sin(t * 10 + i * .9) * Math.sin(t * 5.7 + i * .43)) + 'px'; s.style.opacity = on ? 1 : .35; }); };
+  window.renderAt = t => {
+    panel('p1', t, 'e1', 'f1', C.class - .55); panel('p2', t, 't1', 'f2', C.end - .55);
+    const e = out((t - C.end - .25) / .6); $('end').style.opacity = e; $('end').style.transform = `translateY(${(1 - e) * 50}px)`;
+  };
+  const q = new URLSearchParams(location.search);
+  if (!q.has('capture')) { document.body.className = 'preview'; const t0 = performance.now();
+    if (q.has('t')) window.renderAt(+q.get('t'));
+    else (function loop() { window.renderAt((performance.now() - t0) / 1000 % T.total); requestAnimationFrame(loop); })(); }
+});
+</script>
+</body>
+</html>
