@@ -6,6 +6,7 @@
     "setup": "bash scripts/setup.sh",
     "reel": "node reels/render.cjs",
     "opening": "node opening/render.cjs",
+    "studio": "bash studio/render.sh",
     "signin": "python3 signin-film/render.py",
     "preview": "python3 -m http.server 8000"
   },
