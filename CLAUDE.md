@@ -20,6 +20,7 @@ log in `/tmp/media-setup.log`). Chrome is found by `tools/chrome.cjs` / `tools/c
 | `reels/audio/` | Voice lines and scores per reel, already recorded | voices: `SONIOX_API_KEY=… python3 reels/make_audio.py <reel>`; scores: `make_reel_scores.py`, `make_score.py` |
 | `opening/` | The app's opening animation | `npm run opening -- out/opening 1-71` → PNG frames |
 | `situations/` | Everyday situations reel: paper-cut people and rooms, drawn in C++ | `python3 situations/build.py` (see its README) |
+| `earphones/` | Read aloud through earphones: a cafe and a classroom in the same paper-cut style (uses the renderer in `situations/`) | `python3 earphones/build.py` → `out/earphones/` |
 | `signin-film/` | Painted looping film behind the sign-in buttons | `npm run signin` → `out/signin-film/<layout>/` |
 | `brand/` | Logos and app artwork (see below) | |
 | `reference/` | Finished videos the owner approved: the look to match and build on | |

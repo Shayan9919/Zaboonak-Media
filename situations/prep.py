@@ -1,10 +1,10 @@
 """timeline.json + the recorded voices -> work/data.txt (times and loudness) for film.cpp; also fills in each line's length."""
-import json, wave
+import json, sys, wave
 from pathlib import Path
 import numpy as np
-HERE = Path(__file__).resolve().parent
+HERE = Path(sys.argv[1] if len(sys.argv) > 1 else __file__).resolve(); HERE = HERE if HERE.is_dir() else HERE.parent
 T = json.loads((HERE / 'timeline.json').read_text())
-out = [f'k total {T["total"]}', f'k tap {T["tap"]}'] + [f'k {n} {v}' for n, v in T['cuts'].items()]
+out = [f'k {n} {T[n]}' for n in T if isinstance(T[n], (int, float))] + [f'k {n} {v}' for n, v in T['cuts'].items()]
 for n, v in T['voices'].items():
     w = wave.open(str(HERE.parent / 'reels/audio' / v['file']))
     x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float).reshape(-1, w.getnchannels()).mean(1)

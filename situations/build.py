@@ -50,19 +50,21 @@ def mix(T, out):
     run('ffmpeg', '-y', '-v', 'error', '-i', raw, '-af', f"volume={-14 - float(j['input_i']):.2f}dB,alimiter=limit=0.77:attack=4:release=80:level=0,aresample=48000", '-ar', SR, out)
 
 
-def main():
+def main(here=HERE, sounds=paper_sounds):
+    """Build the film in folder `here`; other paper films call this too (see earphones/build.py)."""
+    global WORK; name, WORK, common = here.name, here / 'work', HERE
     p = argparse.ArgumentParser(); p.add_argument('--from', dest='a', type=float, default=0); p.add_argument('--to', dest='b', type=float)
-    p.add_argument('--out', default=str(ROOT / 'out/situations/zaboonak-situations-FA.mp4')); p.add_argument('--sound-only', action='store_true'); o = p.parse_args()
-    WORK.mkdir(exist_ok=True); run('python3', HERE / 'prep.py'); T = json.loads((HERE / 'timeline.json').read_text()); a, b = o.a, o.b or T['total']
+    p.add_argument('--out', default=str(ROOT / f'out/{name}/zaboonak-{name}-FA.mp4')); p.add_argument('--sound-only', action='store_true'); o = p.parse_args()
+    WORK.mkdir(exist_ok=True); run('python3', common / 'prep.py', here); T = json.loads((here / 'timeline.json').read_text()); a, b = o.a, o.b or T['total']
     for v in T['voices'].values():                           # every line equally loud
         w = wavfile.read(ROOT / 'reels/audio' / v['file'])[1].astype(float) / 32768; e = np.abs(w); v['gain'] = .16 / np.sqrt((w[e > .02] ** 2).mean())
-    if not (WORK / 'music.wav').exists(): run('python3', HERE / 'score.py', WORK / 'music.wav')
-    paper_sounds(T, WORK / 'paper.wav'); mix(T, WORK / 'mix.wav')
+    if not (WORK / 'music.wav').exists(): run('python3', here / 'score.py', WORK / 'music.wav')
+    sounds(T, WORK / 'paper.wav'); mix(T, WORK / 'mix.wav')
     if o.sound_only: return
-    run('node', HERE / 'captions.cjs')
+    run('node', common / 'captions.cjs', here)
     flags = subprocess.check_output(['pkg-config', '--cflags', '--libs', 'cairo'], text=True).split()
-    run('g++', '-O3', '-march=native', '-ffast-math', '-std=c++17', HERE / 'film.cpp', '-o', WORK / 'film', *flags, '-pthread')
-    frames = WORK / 'overlay'; run('rm', '-rf', frames); run('node', HERE / 'overlay.cjs', frames, a, b)
+    run('g++', '-O3', '-march=native', '-ffast-math', '-std=c++17', '-I', common, here / 'film.cpp', '-o', WORK / 'film', *flags, '-pthread')
+    frames = WORK / 'overlay'; run('rm', '-rf', frames); run('node', common / 'overlay.cjs', frames, a, b, here)
     out = Path(o.out); out.parent.mkdir(parents=True, exist_ok=True)
     film = subprocess.Popen([str(WORK / 'film'), str(WORK / 'data.txt'), str(WORK), str(round(a * FPS)), str(round(b * FPS))], stdout=subprocess.PIPE)
     run('ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1080x1920', '-r', FPS, '-i', '-', '-framerate', FPS, '-i', frames / '%05d.png', '-ss', a, '-t', b - a, '-i', WORK / 'mix.wav',
@@ -73,4 +75,5 @@ def main():
     print('wrote', out)
 
 
-main()
+if __name__ == '__main__':
+    main()

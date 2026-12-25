@@ -1,0 +1,48 @@
+{
+  "total": 30.0,
+  "cover": 9.0,
+  "bar": 3.0,
+  "musicGain": 0.62,
+  "cuts": {
+    "class": 12.0,
+    "end": 24.0
+  },
+  "bud1": 3.75,
+  "bud2": 15.0,
+  "voices": {
+    "e0": {
+      "at": 0.35,
+      "file": "earphones/e0.wav",
+      "fx": "lowpass=f=620,aecho=0.8:0.7:60|110:0.35|0.2,volume=1.5",
+      "dur": 2.611
+    },
+    "e1": {
+      "at": 4.85,
+      "file": "earphones/e1.wav",
+      "fx": "highpass=f=140,volume=0.92,pan=stereo|c0=0.95*c0|c1=0.6*c0",
+      "dur": 2.496
+    },
+    "f1": {
+      "at": 7.62,
+      "file": "earphones/f1.wav",
+      "dur": 3.821
+    },
+    "t0": {
+      "at": 12.45,
+      "file": "earphones/t0.wav",
+      "fx": "lowpass=f=620,aecho=0.8:0.7:70|130:0.4|0.25,volume=1.5",
+      "dur": 1.911
+    },
+    "t1": {
+      "at": 15.75,
+      "file": "earphones/t1.wav",
+      "fx": "highpass=f=140,aecho=0.85:0.7:47|83:0.16|0.09,volume=0.92,pan=stereo|c0=0.95*c0|c1=0.6*c0",
+      "dur": 3.203
+    },
+    "f2": {
+      "at": 19.2,
+      "file": "earphones/f2.wav",
+      "dur": 3.325
+    }
+  }
+}
