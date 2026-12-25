@@ -1,0 +1,61 @@
+// Who stands for each language: [flag, w(oman) or m(an) to match the recorded voice, dress, gaze/age note].
+// A flag stands for one country where the language is at home; many are spoken in several.
+(function () {
+  const P = {
+    en: ['gb', 'm', "a King's Guard of England in a scarlet tunic with brass buttons, white collar and tall black bearskin hat"],
+    tr: ['tr', 'w', 'a Turkish bindalli, a burgundy velvet kaftan densely embroidered in gold thread, with a small velvet cap edged with gold coins and a sheer veil'],
+    ar: ['eg', 'm', 'an Egyptian galabeya in pale blue-grey with a wide neckline, a white wrapped turban and a scarf over one shoulder'],
+    de: ['de', 'w', 'a Bavarian dirndl with a dark green laced bodice, white puff-sleeve blouse, silver chain lacing and braided blond hair'],
+    fr: ['fr', 'm', 'a navy wool beret, a red neck scarf and a dark blue French worker jacket over a cream shirt'],
+    es: ['es', 'w', 'a red flamenco dress with white polka dots and ruffled sleeves, a fringed shawl, a tortoiseshell peineta comb and a red carnation in dark hair'],
+    it: ['it', 'm', 'a Venetian gondolier outfit, a red and white striped shirt, a red neckerchief and a straw boater hat with a red ribbon'],
+    zh: ['cn', 'w', 'a red silk Ming-style hanfu with gold cloud embroidery and golden hairpins with pearls in a high bun'],
+    ru: ['ru', 'w', 'a Russian red sarafan with gold trim over a white embroidered blouse and a tall ornate kokoshnik headdress with pearls'],
+    ja: ['jp', 'w', 'an indigo and pink kimono with cherry blossoms, a wide obi and kanzashi flower ornaments in an updo'],
+    sv: ['se', 'm', 'a Swedish folk costume, a dark blue waistcoat with silver buttons, a yellow silk neckerchief, a white linen shirt and a round black felt hat'],
+    hi: ['in', 'w', 'an orange and magenta silk sari with gold zari border, a maang tikka on the forehead, jhumka earrings and a small red bindi'],
+    ko: ['kr', 'm', 'a Korean hanbok in jade green with a white collar and a black horsehair gat hat with a bead string'],
+    pt: ['pt', 'w', 'the red folk costume of Viana do Castelo in Portugal, a flowered red headscarf and layered gold filigree heart necklaces'],
+    el: ['gr', 'm', 'a Greek Evzone costume, a red fez with a long black tassel, a white wide-sleeved shirt and a navy waistcoat with gold embroidery'],
+    nl: ['nl', 'w', 'the Dutch Volendam costume, a white winged lace cap, a red coral necklace and a dark dress with a floral bib'],
+    ur: ['pk', 'm', 'a Pakistani cream shalwar kameez with a dark green waistcoat and a grey karakul cap'],
+    pl: ['pl', 'w', 'the Krakow folk costume of Poland, a flower wreath with long coloured ribbons, a black velvet waistcoat with sequins and flowers, a white blouse and red coral beads'],
+    th: ['th', 'm', 'a Thai formal raj-pattern cream silk jacket with a standing collar and a golden brocade sash across the shoulder'],
+    uk: ['ua', 'w', 'a Ukrainian vyshyvanka blouse with red and black embroidery, a wreath of poppies and sunflowers with long ribbons and a red bead necklace'],
+    no: ['no', 'm', 'a Norwegian bunad, a red waistcoat with rows of silver buttons, a white shirt with a silver brooch and a black jacket'],
+    he: ['il', 'w', 'a white cotton dress with blue Israeli folk embroidery and a patterned blue headscarf tied over dark curly hair'],
+    ro: ['ro', 'm', 'a Romanian white linen shirt with black and red embroidery, a sheepskin waistcoat and a tall black lambskin hat'],
+    vi: ['vn', 'w', 'a Vietnamese jade green ao dai with a high collar and a conical non la palm-leaf hat with a silk chin ribbon'],
+    az: ['az', 'm', 'an Azerbaijani dark red chokha with cartridge holders on the chest and a black woolly papakha hat'],
+    da: ['dk', 'w', 'a Danish folk costume, a white lace bonnet, a red bodice with silver clasps and a flowered shoulder scarf'],
+    hu: ['hu', 'm', 'a Hungarian folk costume, a white shirt with wide sleeves, a black waistcoat covered in colourful Matyo flowers and a black hat with a feather'],
+    bn: ['bd', 'w', 'a Bangladeshi red and white Jamdani sari, white jasmine flowers in the hair, gold earrings and a round red bindi'],
+    cs: ['cz', 'm', 'a Moravian folk costume from Czechia, a richly embroidered red waistcoat, a white shirt with embroidered collar and a black hat with flowers and a white feather'],
+    id: ['id', 'w', 'an Indonesian emerald lace kebaya with a batik sash and golden Javanese hair ornaments with jasmine garlands'],
+    ta: ['in', 'm', 'a Tamil white silk shirt with a white angavastram shawl with a broad gold and maroon border over the shoulder, and a neat moustache'],
+    fi: ['fi', 'w', 'a Finnish national costume, a blue and red striped bodice, a white linen blouse with a round silver brooch and a small silk cap with lace trim'],
+    bg: ['bg', 'm', 'a Bulgarian folk costume, a white shirt with red embroidery, a brown wool waistcoat with black braid, a red sash and a black fur kalpak hat'],
+    pa: ['in', 'w', 'a Punjabi yellow salwar kameez with a bright pink phulkari embroidered dupatta over the hair and gold earrings'],
+    sk: ['sk', 'm', 'a Slovak folk costume from Detva, a white shirt with yellow and red embroidery, a wide leather strap and a small black hat with a ribbon'],
+    kk: ['kz', 'w', 'a Kazakh turquoise velvet dress with gold ornament and a tall conical saukele headdress with silver, coral beads and a white veil'],
+    sq: ['al', 'm', 'an Albanian folk costume, a white felt qeleshe cap, a red xhamadan waistcoat with black and gold braid and a white shirt'],
+    gu: ['in', 'w', 'a Gujarati chaniya choli in red and green with mirror work, a bandhani tie-dye dupatta and oxidised silver jewellery'],
+    hr: ['hr', 'm', 'a Croatian folk costume, a small round red cap with black embroidery and tassel, a white shirt and a red waistcoat with silver buttons'],
+    ml: ['in', 'w', 'a Kerala kasavu sari in cream with a broad gold border, a green blouse, white jasmine in the hair and gold temple jewellery'],
+    ca: ['es-ct', 'm', 'a Catalan folk costume, a long red barretina cap folded to the side, a white shirt, a black velvet waistcoat and a red sash'],
+    te: ['in', 'w', 'a Telugu half sari in purple and mustard silk with gold border, a gold waist belt, temple jewellery and a flower braid'],
+    sr: ['rs', 'm', 'a Serbian folk costume, a grey-green sajkaca cap, a dark waistcoat with gold braid and a white embroidered linen shirt'],
+    lt: ['lt', 'w', 'a Lithuanian folk costume, a woven patterned crown band with ribbons, a green checked bodice, a white blouse and a large amber bead necklace'],
+    mr: ['in', 'm', 'a Marathi saffron pheta turban with a tail, a white kurta and a maroon stole with gold border, and a curled moustache'],
+    sw: ['tz', 'w', 'a Tanzanian kanga dress in bold yellow, blue and red print, a matching tied headwrap and beaded Maasai-style earrings'],
+    kn: ['in', 'm', 'a Mysore peta turban in cream silk with gold zari, a white high-collar jacket and a gold-bordered shawl'],
+    ms: ['my', 'w', 'a Malaysian baju kurung in royal purple with gold songket weave and a matching soft headscarf with a gold brooch'],
+    tl: ['ph', 'm', 'a Filipino barong tagalog, a sheer cream shirt with fine white embroidery, and a woven salakot hat'],
+    af: ['za', 'w', 'a South African indigo shweshwe print dress with white geometric patterns, a matching headscarf and colourful beads, a warm brown-skinned woman from Cape Town'],
+  };
+  const STYLE = 'Flat vector-like poster illustration with bold clean dark navy outlines, confident simplified shapes, limited saturated palette, small halftone-dot shading like a vintage screen print. ';
+  const FRAME = ' Front-facing, head upright and centred, looking straight at the viewer with friendly lively eyes, a small relaxed closed-lips smile, nothing covering the mouth. Head and chest portrait: the whole headwear is visible with a little space above it, the shoulders and chest fill the bottom edge. Dignified, warm and attractive, never a caricature. No text, no flag, no logo. Output requirement: transparent background. Render only the subject on a fully transparent background (PNG with alpha channel), with no background scene, backdrop color or floor.';
+  const prompt = code => { const [, g, dress] = P[code]; return `Portrait illustration, 3:4. ${STYLE}A ${g === 'w' ? 'woman' : 'man'} wearing ${dress}.${FRAME}`; };
+  if (typeof window !== 'undefined') window.PEOPLE = P;
+  if (typeof module !== 'undefined') module.exports = { P, prompt };
+})();
