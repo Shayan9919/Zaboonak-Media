@@ -3,6 +3,7 @@
 Code-made videos for the Zaboonak app (Farsi زبونک): Instagram reels, the opening animation and the
 sign-in film. Every video is an HTML page that draws any moment through `window.renderAt(t)`;
 a render script opens it in headless Chrome, captures every frame at 30 fps and encodes with ffmpeg.
+The 3D reels in `studio/` do the same in C++: a film gives a 3D world and flat lettering for any moment.
 Nothing is screen-recorded, so the same source always gives the same video.
 
 ## Setup
@@ -17,13 +18,17 @@ log in `/tmp/media-setup.log`). Chrome is found by `tools/chrome.cjs` / `tools/c
 | Folder | What | Make it |
 |---|---|---|
 | `reels/` | Instagram reels, 1080×1920, one HTML page per reel; `common.css`/`common.js` hold the phone, captions and end card | `npm run reel -- <name>` → `out/reels/zaboonak-<name>-FA.mp4` + cover |
-| `reels/audio/` | Voice lines and scores per reel, already recorded | voices: `SONIOX_API_KEY=… python3 reels/make_audio.py <reel>`; scores: `make_reel_scores.py`, `make_score.py` |
+| `reels/audio/` | Voice lines and scores per reel, already recorded | voices: `SONIOX_API_KEY=… python3 reels/make_audio.py <reel>`; scores: `make_reel_scores.py`, `make_score.py`; 3D films: `make_santur_score.py` |
+| `studio/` | The bright 3D look: a C++ renderer (path traced with Embree, Open Image Denoise, Bullet physics) and its films: `flip` (bubbles flip into Farsi), `offer` (what people get, 30 s) | `npm run studio -- offer` → `out/studio/` (about 80 min); `-- offer preview` for a quick rough one |
 | `opening/` | The app's opening animation | `npm run opening -- out/opening 1-71` → PNG frames |
 | `signin-film/` | Painted looping film behind the sign-in buttons | `npm run signin` → `out/signin-film/<layout>/` |
 | `brand/` | Logos and app artwork (see below) | |
 | `reference/` | Finished videos the owner approved: the look to match and build on | |
 | `out/` | Scratch renders (not committed) | |
 | `renders/` | Finished videos to keep: commit them here so the owner can download them from GitHub | |
+
+One moment of a 3D film, or a contact sheet of several (after one `npm run studio` has built it):
+`studio/build/zstudio flip out/still.png --at 5.6` or `--sheet 1,5.6,8,12 --scale .25`. Scene times and texts are in `studio/src/<film>.cpp`.
 
 Preview any page: `npm run preview`, then open `/reels/<name>.html?t=5` to see one moment.
 

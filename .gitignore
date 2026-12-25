@@ -7,3 +7,5 @@ __pycache__/
 *.p8
 *.pem
 *key*.json
+studio/build/
+studio/third_party/
