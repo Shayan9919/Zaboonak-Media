@@ -6,12 +6,12 @@ import numpy as np, soundfile as sf
 from scipy.signal import resample_poly
 HERE = Path(__file__).parent; SR = 48000
 langs = json.loads(subprocess.check_output(['node', '-e', f"console.log(JSON.stringify(require('{HERE}/langs.js').LANGS))"]))
-ROOM = {4: .86, 3: .74, 2: .60, 1: .46}   # longest a name may last, by shot length; fast ones overlap the next shot
+ROOM = {4: .86, 3: .74, 2: .60, 1: .37}   # longest a name may last, by shot length; fast ones overlap the next shot
 (HERE / 'voices/cut').mkdir(exist_ok=True); out = {}
 for l in langs:
     x, sr = sf.read(HERE / f"voices/raw/{l['code']}.wav"); x = x if x.ndim == 1 else x.mean(1)
     h = sr // 100; e = np.array([np.sqrt((x[i:i + h] ** 2).mean()) for i in range(0, len(x) - h, h)]); on = np.where(e > e.max() * .07)[0]
-    x = x[max(0, on[0] * h - h):(on[-1] + 2) * h]; tempo = min(1.75, max(1, len(x) / sr / ROOM[l['n']]))
+    x = x[max(0, on[0] * h - h):(on[-1] + 2) * h]; tempo = min(2.05 if l["n"] == 1 else 1.75, max(1, len(x) / sr / ROOM[l['n']]))
     tmp = f"/tmp/v_{l['code']}.wav"; sf.write(tmp, x, sr)
     y = np.frombuffer(subprocess.check_output(['ffmpeg', '-loglevel', 'error', '-i', tmp, '-af', f'highpass=f=90,atempo={tempo:.3f},aresample={SR}', '-f', 'f32le', '-ac', '1', '-']), np.float32).astype(float)
     # level by the loud part of the word, then soft-limit

@@ -61,7 +61,7 @@ for k in range(total + 7):
     if k in cuts:   # every cut is a hit; accents on the bar
         n = cuts[k]['n']; put('drum', taiko(60 if k % 8 == 0 else 76 if k % 2 else 68, .9 if n > 2 else .55), at, (.85 if n > 1 else .55 + .2 * (k % 4 == 0)) , .25 * (-1) ** k); put('drum', daf(), at, .42, -.2 * (-1) ** k)
     elif k >= total and k < total + 6: put('drum', taiko(76, .4), at, .6); put('drum', taiko(90, .3), at + P / 2, .5)
-put('fx', riser(4.2, 250, 8000), T['wall'] - 2.9, .6)
+put('fx', riser(4.2, 250, 8000), T['wall'] - 2.9, .38)
 # ---- hush, then the tongue
 B = T['tongue']
 put('fx', boom(), B, 1.); put('drum', taiko(48, 1.6), B, 1.1); put('drum', taiko(60, 1.2), B + .012, .7, .3)
@@ -83,7 +83,7 @@ for i, l in enumerate(L):
     x, _ = sf.read(HERE / f"voices/cut/{l['code']}.wav"); fast = l['n'] == 1
     # the next name must win: once it starts, this one drops back quickly
     g = np.ones(len(x)); k = int((l['dur'] - .015) * SR); f = int(.05 * SR)
-    if len(x) > k: g[k:] = .22; g[k:k + f] = np.linspace(1, .22, f)[:len(x) - k]
+    if len(x) > k: g[k:] = .12; g[k:k + f] = np.linspace(1, .12, f)[:len(x) - k]
     x0, x = x, x * g
     put('vox', x, l['at'], 1. if not fast else 1.42, 0 if not fast else .6 * (-1) ** i)
     a = T['wall'] + .05 + (i * .137 % .42); end = int((T['hush'] - a) * SR)   # the crowd: everybody at once, cut off dead
@@ -102,7 +102,7 @@ duck = np.clip(env(bus['vox'].mean(1), 3600) * 5, 0, 1); duck = fftconvolve(duck
 mix = np.tanh((music * .8 + bus['vox'] * 1.25) * .8); fade = int(.5 * SR); mix[-fade:] *= np.linspace(1, 0, fade)[:, None]
 OUT = HERE.parent / 'out/mouths'; OUT.mkdir(parents=True, exist_ok=True); sf.write(OUT / 'raw.wav', mix * .8, SR)
 r = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(OUT / 'raw.wav'), '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr; q = json.loads(r[r.rindex('{'):])
-subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(OUT / 'raw.wav'), '-af', f"volume={-14 - float(q['input_i']):.2f}dB,alimiter=limit=0.82:level=false", '-ar', '48000', str(OUT / 'mix.wav')], check=True)
+subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(OUT / 'raw.wav'), '-af', f"volume={-14 - float(q['input_i']):.2f}dB,alimiter=limit=0.72:level=false", '-ar', '48000', str(OUT / 'mix.wav')], check=True)
 v = lambda x, a, b: 20 * np.log10(np.sqrt((x[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-9)
 print('lufs in', q['input_i'], '| voice vs music dB', [round(v(bus['vox'] * 1.25, a, a + 1.6) - v(music * .8, a, a + 1.6), 1) for a in (3.2, 8, 12.8, 16, 19, 21, 22.5)])
 print('level', [round(v(mix, a, a + .5), 1) for a in np.arange(0, 31, 1)])
