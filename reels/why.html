@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<title>Zaboonak reel - Why Zaboonak</title>
+<link rel="stylesheet" href="common.css">
+<style>
+.scene { position: absolute; inset: 0; opacity: 0; }
+.fa-t { position: absolute; left: 60px; right: 60px; text-align: center; font-family: Vazirmatn, sans-serif; direction: rtl; font-weight: 700; }
+#hLogo { position: absolute; left: 50%; top: 600px; width: 190px; height: 190px; margin-left: -95px; }
+#hQ { top: 840px; font-size: 120px; line-height: 1.3; }
+#hB { top: 1030px; font-size: 64px; color: var(--teal-bright); }
+.p-title { top: 238px; font-size: 84px; line-height: 1.35; }
+.p-line { top: 380px; font-size: 44px; line-height: 1.6; font-weight: 500; color: rgba(255,255,255,.8); text-wrap: balance; }
+.glow { position: absolute; left: 540px; top: 1000px; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; }
+#dots { position: absolute; left: 0; right: 0; top: 1640px; display: flex; justify-content: center; gap: 16px; direction: rtl; }
+#dots span { height: 14px; border-radius: 7px; background: rgba(255,255,255,.22); }
+/* 1: Farsi */
+.bub { position: absolute; left: 110px; right: 110px; border-radius: 40px; padding: 30px 40px; }
+#b1 { top: 640px; background: #F4F6F8; color: #101820; font-size: 44px; font-weight: 700; letter-spacing: -.01em; border-radius: 40px 40px 40px 12px; }
+#b2 { top: 900px; background: linear-gradient(rgba(18,32,42,.96), rgba(10,18,26,.96)); border: 3px solid var(--teal); border-radius: 40px 40px 12px 40px;
+  font-family: Vazirmatn, sans-serif; direction: rtl; text-align: right; font-size: 50px; line-height: 1.6; font-weight: 600; min-height: 220px; padding-left: 120px; }
+#b2 .spk { position: absolute; left: 30px; bottom: 28px; }
+.tag { display: inline-block; font-family: Manrope, sans-serif; font-size: 24px; font-weight: 600; color: var(--mute); margin-bottom: 8px; direction: ltr; }
+#b2 .tag { color: var(--teal-bright); }
+#down { position: absolute; left: 50%; top: 820px; margin-left: -30px; }
+/* 2: languages around Farsi */
+#hub { position: absolute; left: 540px; top: 1000px; width: 250px; height: 250px; margin: -125px 0 0 -125px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 40% 35%, #1A6E76, #0A2C33); border: 4px solid var(--teal); font-family: Vazirmatn, sans-serif; font-size: 58px; font-weight: 700;
+  box-shadow: 0 0 0 14px rgba(18,175,187,.14), 0 0 90px rgba(18,175,187,.5); }
+.lc { position: absolute; height: 76px; padding: 0 28px; border-radius: 38px; border: 2px solid; display: flex; align-items: center; white-space: nowrap;
+  font-size: 34px; font-weight: 600; background: rgba(8,16,22,.9); transform: translate(-50%, -50%); }
+.spoke { position: absolute; left: 540px; top: 1000px; height: 2px; transform-origin: 0 50%; }
+/* 3: free */
+#tagFree { position: absolute; left: 50%; top: 1000px; width: 620px; height: 330px; margin: -165px 0 0 -310px; border-radius: 60px;
+  background: linear-gradient(135deg, #FFC93C, #F8B010 45%, #F08A24); display: grid; place-items: center;
+  box-shadow: 0 40px 90px -20px rgba(248,176,16,.55); }
+#tagFree b { font-family: Vazirmatn, sans-serif; font-size: 150px; font-weight: 700; color: #1A1206; line-height: 1; margin-top: -10px; }
+#tagFree i { position: absolute; left: 44px; top: 50%; width: 46px; height: 46px; margin-top: -23px; border-radius: 50%; background: #020407; }
+.spark { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; }
+/* 4: weekly */
+#ring { position: absolute; left: 540px; top: 960px; width: 560px; height: 560px; margin: -280px 0 0 -280px; }
+#ringNum { top: 820px; font-size: 190px; line-height: 1.1; color: #fff; }
+#ringWord { top: 1040px; font-size: 52px; color: rgba(255,255,255,.85); }
+#week { position: absolute; left: 50%; top: 640px; transform: translateX(-50%); }
+.pill2 { height: 84px; padding: 0 34px; border-radius: 42px; border: 3px solid; display: flex; align-items: center; gap: 14px; white-space: nowrap;
+  font-family: Vazirmatn, sans-serif; direction: rtl; font-size: 38px; font-weight: 700; background: rgba(8,16,22,.9); }
+#dubPill { position: absolute; left: 50%; top: 1310px; transform: translateX(-50%); }
+/* 5: trial */
+#crown { position: absolute; left: 50%; top: 820px; width: 240px; height: 240px; margin: -120px 0 0 -120px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 40% 35%, #3A2A06, #1A1203); border: 4px solid var(--sun); box-shadow: 0 0 0 14px rgba(248,176,16,.12), 0 0 90px rgba(248,176,16,.45); }
+#days { position: absolute; left: 0; right: 0; top: 1110px; display: flex; justify-content: center; gap: 18px; direction: rtl; }
+.day { width: 112px; height: 112px; border-radius: 30px; border: 3px solid rgba(255,255,255,.18); display: grid; place-items: center;
+  font-family: Vazirmatn, sans-serif; font-size: 50px; font-weight: 700; color: rgba(255,255,255,.5); }
+#daysCap { top: 1260px; font-size: 40px; color: rgba(255,255,255,.75); font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="screen" style="display:none"></div>
+  <div class="scene" id="hook">
+    <img src="logo.png" id="hLogo" alt="">
+    <div class="fa-t" id="hQ">چرا زبونک؟</div>
+    <div class="fa-t" id="hB">پنج دلیل ساده.</div>
+  </div>
+
+  <div class="scene" id="p0">
+    <div class="glow" style="background:radial-gradient(closest-side, rgba(18,175,187,.2), transparent)"></div>
+    <div class="fa-t p-title" style="font-size:70px;white-space:nowrap;top:250px">ساخته شده برای فارسی زبان&nbsp;ها</div>
+    <div class="fa-t p-line">برنامه، ترجمه و صدای ترجمه، همه به فارسی.</div>
+    <div class="bub" id="b1"><div class="tag">English</div><div id="b1t"></div></div>
+    <svg id="down" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#3FC4CE" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"/></svg>
+    <div class="bub" id="b2"><div class="tag">Farsi</div><div id="b2t"></div>
+      <svg class="spk" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#3FC4CE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#3FC4CE"/><path id="w1" d="M16 9a4 4 0 010 6"/><path id="w2" d="M18.5 6.5a7.5 7.5 0 010 11"/></svg></div>
+  </div>
+
+  <div class="scene" id="p1">
+    <div class="glow" style="background:radial-gradient(closest-side, rgba(248,176,16,.16), transparent)"></div>
+    <div class="fa-t p-title">بیش از ۵۰ زبان</div>
+    <div class="fa-t p-line">از فارسی به هر زبان، و از هر زبان به فارسی.</div>
+    <div id="spokes"></div><div id="chips"></div>
+    <div id="hub">فارسی</div>
+  </div>
+
+  <div class="scene" id="p2">
+    <div class="glow" style="background:radial-gradient(closest-side, rgba(248,176,16,.22), transparent)"></div>
+    <div class="fa-t p-title">رایگان</div>
+    <div class="fa-t p-line">دانلود کنید و همین امروز، بدون پرداخت، شروع کنید.</div>
+    <div id="sparks"></div>
+    <div id="tagFree"><i></i><b>رایگان</b></div>
+  </div>
+
+  <div class="scene" id="p3">
+    <div class="glow" style="background:radial-gradient(closest-side, rgba(18,175,187,.2), transparent)"></div>
+    <div class="fa-t p-title">هر هفته، ۱۰ دقیقه رایگان</div>
+    <div class="fa-t p-line">زمان ترجمه زنده، هر هفته دوباره پر می&nbsp;شود.</div>
+    <svg id="ring" viewBox="0 0 560 560"><circle cx="280" cy="280" r="240" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="30"/>
+      <circle id="arc" cx="280" cy="280" r="240" fill="none" stroke="#12AFBB" stroke-width="30" stroke-linecap="round" stroke-dasharray="1508" stroke-dashoffset="1508" transform="rotate(-90 280 280)"/>
+      <g id="refresh" transform="translate(280 40)"><circle r="44" fill="#071016" stroke="#3FC4CE" stroke-width="4"/>
+        <path d="M-16 -4a17 17 0 0130-8M16 4a17 17 0 01-30 8" fill="none" stroke="#3FC4CE" stroke-width="5" stroke-linecap="round"/>
+        <path d="M14 -22v11h-11M-14 22v-11h11" fill="none" stroke="#3FC4CE" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+    <div class="fa-t" id="ringNum">۱۰</div>
+    <div class="fa-t" id="ringWord">دقیقه در هفته</div>
+    <div class="pill2" id="dubPill" style="border-color:#F8B010;color:#F8B010">+ ۵ دقیقه دوبله ویدیو در ماه</div>
+  </div>
+
+  <div class="scene" id="p4">
+    <div class="glow" style="background:radial-gradient(closest-side, rgba(248,176,16,.2), transparent)"></div>
+    <div class="fa-t p-title">۷ روز اشتراک ویژه، رایگان</div>
+    <div class="fa-t p-line">همه امکانات را یک هفته کامل امتحان کنید.</div>
+    <div id="crown"><svg width="130" height="130" viewBox="0 0 24 24" fill="#F8B010"><path d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4L2.8 9.3l6.4-.8z"/></svg></div>
+    <div id="days"></div>
+    <div class="fa-t" id="daysCap">اشتراک ویژه: تا ۳۰ ساعت ترجمه زنده</div>
+  </div>
+
+  <div id="dots"></div>
+</div>
+
+<script src="common.js"></script>
+<script>
+const { $, out, lerp, clamp, ease, back } = R;
+const FA = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+// a bar is 1.6 s (the score): hook 2 bars, each reason 2 bars, then the end card
+const BAR = 1.6, PER = 2 * BAR, P0 = 2 * BAR, COUNT = 5;
+const S = Array.from({ length: COUNT }, (_, i) => P0 + i * PER), END = P0 + COUNT * PER;
+const COLOR = ['#12AFBB', '#F8B010', '#F8B010', '#3FC4CE', '#F08A24'];
+const scenes = S.map((_, i) => $('p' + i));
+
+R.setup({ reel: 'why', clips: [], end: END, cover: 2.2,
+  endCard: { tag: 'به فارسی بفهمید،<br><span class="teal">به فارسی حرف بزنید.</span>', sub: 'دانلود رایگان' } });
+
+// 1: an English line becomes Farsi, and is read aloud
+const w1 = R.words($('b1t'), 'Hi! How can I help you today?');
+const w2 = R.words($('b2t'), 'سلام! امروز چطور می توانم کمکتان کنم؟');
+// 2: languages around Farsi
+const L = [['English', 0], ['Türkçe', 1], ['Deutsch', 2], ['العربية', 3], ['Français', 0], ['Español', 1], ['Italiano', 2], ['中文', 3],
+  ['Русский', 0], ['日本語', 1], ['Nederlands', 2], ['한국어', 3], ['Svenska', 0], ['Português', 1], ['हिन्दी', 2], ['Українська', 3]];
+const CC = ['#12AFBB', '#F8B010', '#3FC4CE', '#F08A24'];
+const chips = L.map(([name, c], i) => { const d = document.createElement('div'); d.className = 'lc'; d.textContent = name;
+  d.style.borderColor = CC[c] + 'aa'; d.style.color = i % 3 ? '#fff' : CC[c]; $('chips').appendChild(d);
+  const s = document.createElement('div'); s.className = 'spoke'; s.style.background = `linear-gradient(90deg, ${CC[c]}00, ${CC[c]}66)`; $('spokes').appendChild(s);
+  return { d, s, inner: i < 6, k: i < 6 ? i / 6 : (i - 6) / 10 }; });
+// 3: sparkles around the tag
+const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+const sparks = Array.from({ length: 10 }, (_, i) => { const d = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  d.setAttribute('viewBox', '0 0 24 24'); d.setAttribute('class', 'spark');
+  d.innerHTML = `<path d="M12 0c.8 6.5 5.5 11.2 12 12-6.5.8-11.2 5.5-12 12-.8-6.5-5.5-11.2-12-12 6.5-.8 11.2-5.5 12-12z" fill="${i % 2 ? '#FFD66B' : '#fff'}"/>`;
+  const a = i / 10 * Math.PI * 2 + rnd(i, 1) * .5, r = 400 + rnd(i, 2) * 80;
+  d.style.left = (540 + Math.cos(a) * r * 1.05) + 'px'; d.style.top = (1000 + Math.sin(a) * r * .72) + 'px'; $('sparks').appendChild(d); return d; });
+// 5: seven days
+const days = Array.from({ length: 7 }, (_, i) => { const d = document.createElement('div'); d.className = 'day'; d.textContent = FA(i + 1); $('days').appendChild(d); return d; });
+const dots = S.map(() => $('dots').appendChild(document.createElement('span')));
+
+window.SFX = [{ kind: 'pop', at: .35 }, { kind: 'pop', at: 1.0 },
+  ...S.flatMap(s => [{ kind: 'whoosh', at: s - .3 }, { kind: 'pop', at: s + .35 }]),
+  ...days.map((_, i) => ({ kind: 'tick', at: S[4] + .9 + i * .16 })), { kind: 'whoosh', at: END - .2 }];
+
+const slide = (el, t, a, b) => { const kin = ease((t - a + .3) / .5), kout = ease((t - b + .25) / .45);
+  el.style.opacity = Math.min(clamp(kin * 1.5), 1 - kout); el.style.transform = `translateX(${(1 - kin) * -260 + kout * 320}px)`;
+  return t > a - .4 && t < b + .3; };
+const rise = (el, t, a, dy = 34) => { const k = out((t - a) / .42); el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * dy}px)`; };
+const pop = (el, t, a, extra = '') => { const k = back((t - a) / .5); el.style.opacity = clamp((t - a) / .15); el.style.transform = `${extra} scale(${clamp(k, 0, 2)})`; };
+
+R.run(t => {
+  // hook
+  if (slide($('hook'), t, -.5, S[0])) { pop($('hLogo'), t, .1); rise($('hQ'), t, .35); rise($('hB'), t, 1.0); }
+  scenes.forEach((el, i) => {
+    const a = S[i], b = i + 1 < COUNT ? S[i + 1] : END + .4;
+    if (!slide(el, t, a, b)) return;
+    rise(el.querySelector('.p-title'), t, a + .05); rise(el.querySelector('.p-line'), t, a + .3);
+    el.querySelector('.glow').style.opacity = .7 + .3 * Math.sin((t - a) * 2.4);
+    const x = t - a;
+    if (i === 0) {
+      pop($('b1'), t, a + .35); $('b1').style.transformOrigin = '0% 100%';
+      R.stream(w1, t, a + .5, a + .95, null, 0, '#101820');
+      rise($('down'), t, a + 1.0, 20);
+      rise($('b2'), t, a + 1.15, 40);
+      R.stream(w2, t, a + 1.3, a + 2.0, a + 2.0, .9);
+      const talk = x > 1.9 && x < 3.0 ? .5 + .5 * Math.sin(x * 14) : 0;
+      $('w1').style.opacity = .4 + .6 * talk; $('w2').style.opacity = .25 + .75 * Math.max(0, talk - .3);
+    } else if (i === 1) {
+      pop($('hub'), t, a + .3);
+      chips.forEach((c, j) => { const rx = c.inner ? 270 : 400, ry = c.inner ? 250 : 400, spin = (t - a) * (c.inner ? .32 : -.22);
+        const ang = c.k * Math.PI * 2 + (c.inner ? 0 : .3) + spin, k = out((t - a - .45 - j * .04) / .45);
+        const px = 540 + Math.cos(ang) * rx * k, py = 1000 + Math.sin(ang) * ry * k;
+        c.d.style.left = px + 'px'; c.d.style.top = py + 'px'; c.d.style.opacity = k; c.d.style.transform = `translate(-50%,-50%) scale(${lerp(.5, 1, k)})`;
+        const len = Math.hypot(px - 540, py - 1000);
+        c.s.style.width = Math.max(0, len - 130) + 'px'; c.s.style.left = (540 + (px - 540) / (len || 1) * 130) + 'px'; c.s.style.top = (1000 + (py - 1000) / (len || 1) * 130) + 'px';
+        c.s.style.transform = `rotate(${Math.atan2(py - 1000, px - 540)}rad)`; c.s.style.opacity = k * .8; });
+    } else if (i === 2) {
+      const k = back((t - a - .35) / .55);
+      $('tagFree').style.opacity = clamp((t - a - .35) / .15);
+      $('tagFree').style.transform = `rotate(${lerp(-18, -5, clamp(k)) + Math.sin(x * 2.2) * 1.5}deg) scale(${clamp(k, 0, 2)})`;
+      sparks.forEach((s, j) => { const p = (x * .9 + rnd(j, 3)) % 1, on = x > .7;
+        s.style.opacity = on ? Math.sin(Math.PI * p) : 0; s.style.transform = `scale(${.4 + Math.sin(Math.PI * p) * (.6 + rnd(j, 4) * .6)}) rotate(${p * 90}deg)`; });
+    } else if (i === 3) {
+      pop($('ring'), t, a + .25);
+      const f = R.ease(clamp((x - .55) / 1.1)); $('arc').setAttribute('stroke-dashoffset', 1508 * (1 - f));
+      $('refresh').setAttribute('transform', `translate(280 40) rotate(${x > 1.6 ? (x - 1.6) * 260 : 0})`);
+      rise($('ringNum'), t, a + .5); rise($('ringWord'), t, a + .7);
+      const pk = back((t - a - 1.8) / .45); $('dubPill').style.opacity = clamp((t - a - 1.8) / .15);
+      $('dubPill').style.transform = `translateX(-50%) scale(${clamp(pk, 0, 2)})`;
+    } else {
+      pop($('crown'), t, a + .3, `rotate(${Math.sin(x * 2) * 4}deg)`);
+      days.forEach((d, j) => { const on = x > .9 + j * .16, k = out((x - .9 - j * .16) / .25);
+        d.style.background = on ? `rgba(248,176,16,${.2 + .7 * k})` : 'transparent'; d.style.borderColor = on ? '#F8B010' : 'rgba(255,255,255,.18)';
+        d.style.color = on ? '#1A1206' : 'rgba(255,255,255,.5)'; d.style.transform = `scale(${1 + .12 * Math.sin(Math.PI * clamp(k))})`; });
+      rise($('daysCap'), t, a + 2.1, 20);
+    }
+  });
+  const live = t > S[0] - .3 && t < END;
+  $('dots').style.opacity = live ? clamp((t - S[0] + .3) / .3) * (1 - clamp((t - END + .4) / .3)) : 0;
+  const cur = Math.max(0, Math.min(COUNT - 1, Math.floor((t - P0 + .05) / PER)));
+  dots.forEach((d, i) => { d.style.width = (i === cur ? 54 : 14) + 'px'; d.style.background = i === cur ? COLOR[i] : 'rgba(255,255,255,.22)'; });
+});
+</script>
+</body>
+</html>

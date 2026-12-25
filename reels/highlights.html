@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<title>Zaboonak reel - Highlights</title>
+<link rel="stylesheet" href="common.css">
+<style>
+.fa-t { position: absolute; left: 70px; right: 70px; text-align: center; font-family: Vazirmatn, sans-serif; direction: rtl; font-weight: 700; }
+#hook { position: absolute; inset: 0; }
+#hLogo { position: absolute; left: 50%; top: 600px; width: 190px; height: 190px; margin-left: -95px; }
+#hA { top: 840px; font-size: 84px; white-space: nowrap; line-height: 1.35; }
+#hB { top: 990px; font-size: 64px; line-height: 1.4; color: var(--teal-bright); }
+/* the real feature screens, each a reel page drawn at a chosen moment */
+.shot { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; border: 0; background: transparent;
+  transform-origin: 0 0; opacity: 0; pointer-events: none; }
+.cap .label { font-size: 33px; }
+.num { display: inline-grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; border: 2px solid currentColor; font-size: 27px; }
+/* languages */
+#langs { position: absolute; inset: 0; opacity: 0; }
+#lMore { top: 540px; font-size: 56px; color: rgba(255,255,255,.8); }
+#lNum { top: 590px; font-size: 230px; line-height: 1.2; color: var(--teal-bright); }
+#lWord { top: 860px; font-size: 64px; }
+.lrow { position: absolute; left: 0; height: 96px; white-space: nowrap; }
+.lchip { position: absolute; top: 0; height: 88px; padding: 0 34px; border-radius: 44px; border: 2px solid; display: flex; align-items: center;
+  font-size: 38px; font-weight: 600; background: rgba(8,16,22,.85); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="screen" style="display:none"></div>
+  <div id="hook">
+    <img src="logo.png" id="hLogo" alt="">
+    <div class="fa-t" id="hA">زبونک چه کارهایی می&nbsp;کند؟</div>
+    <div class="fa-t" id="hB">در چند ثانیه ببینید.</div>
+  </div>
+  <div id="shots"></div>
+  <div id="langs"><div id="lrows"></div>
+    <div class="fa-t" id="lMore">بیش از</div>
+    <div class="fa-t" id="lNum">۵۰</div>
+    <div class="fa-t" id="lWord">زبان، در یک اپ</div>
+  </div>
+  <div id="caps"></div>
+</div>
+
+<script src="common.js"></script>
+<script>
+const { $, out, lerp, clamp, ease, back } = R;
+// a bar is 2 s from 1 s (the score); hook to 3 s, then one feature every two bars
+const BAR = 2, at = bar => 1 + bar * BAR, seg = i => at(1 + 2 * i);   // a feature = two bars
+// caption, reel page, the stretch of that reel to show, its taps (reel time)
+const FEATURES = [
+  ['۱', 'مکالمه دوطرفه', 'شما فارسی حرف بزنید، طرف مقابل به زبان خودش', 'conversation', 1.2, 10.0, []],
+  ['۲', 'حالت سخنرانی', 'کلاس و سخنرانی را خط به خط به فارسی بخوانید', 'speech', 1.2, 10.8, []],
+  ['۳', 'زیرنویس زنده', 'زیرنویس فارسی روی هر ویدیو، حتی در برنامه&nbsp;های دیگر', 'subtitles', 1.3, 8.3, [1.5]],
+  ['۴', 'دوبله ویدیو', 'ویدیو&nbsp;های انگلیسی را به فارسی بشنوید', 'dub', 0.9, 12.1, [3.55, 7.515, 8.065]],
+];
+const LANGS_AT = seg(4), END = seg(5);
+const SCALE = .95, X = 540 - 540 * SCALE, Y = 520 - 450 * SCALE;   // the reels' phone, a touch smaller, same place
+
+const caps = [...FEATURES.map(([n, name, text], i) => [n, name, text, seg(i)]), ['۵', 'بیش از ۵۰ زبان', 'از فارسی به هر زبان، و از هر زبان به فارسی', LANGS_AT]];
+$('caps').innerHTML = caps.map(([n, name, text], i) =>
+  `<div class="cap" id="c${i}"><div class="label"><span class="num">${n}</span>${name}</div><div class="mid">${text}</div></div>`).join('');
+
+const frames = FEATURES.map(([, , , page, a, b, taps], i) => {
+  const f = document.createElement('iframe'); f.className = 'shot'; f.src = `${page}.html?capture`; $('shots').appendChild(f);
+  return { f, a, b, taps, from: seg(i), to: seg(i + 1) };
+});
+// hide each reel's own captions, background and end card: only its phone is used
+const ready = fr => new Promise(res => { const go = async () => {
+  const d = fr.f.contentDocument; const st = d.createElement('style');
+  st.textContent = 'html,body,#stage{background:transparent!important}.cap,#end{display:none!important}'; d.head.appendChild(st);
+  await d.fonts.ready; await Promise.all(['500 30px Vazirmatn', '700 30px Vazirmatn', '500 30px Manrope', '700 30px Manrope'].map(x => d.fonts.load(x)));
+  res(); };
+  if (fr.f.contentDocument && fr.f.contentDocument.readyState === 'complete' && fr.f.contentWindow.renderAt) go(); else fr.f.addEventListener('load', go); });
+window.READY = Promise.all(frames.map(ready));
+
+// languages, in their own names, drifting in rows
+const L = ['English', 'Türkçe', 'Deutsch', 'العربية', 'Français', 'Español', 'Italiano', '中文', '日本語', 'Русский', '한국어', 'Nederlands',
+  'Svenska', 'हिन्दी', 'Português', 'Polski', 'Ελληνικά', 'Українська', 'Azərbaycanca', 'اردو', 'Norsk', 'Dansk', 'Bahasa Indonesia', 'ไทย'];
+const COLS = ['#12AFBB', '#F8B010', '#3FC4CE', '#F08A24'];
+const rows = [[1130, 0, 1], [1250, 6, -1], [1370, 12, 1], [1490, 18, -1]].map(([y, from, dir], r) => {
+  const row = document.createElement('div'); row.className = 'lrow'; row.style.top = y + 'px'; $('lrows').appendChild(row);
+  let x = 0; const chips = [];
+  for (let k = 0; k < 12; k++) { const c = document.createElement('div'); c.className = 'lchip'; const name = L[(from + k) % L.length];
+    c.textContent = name; const col = COLS[(r + k) % 4]; c.style.borderColor = col + '88'; c.style.color = k % 3 === 0 ? col : '#fff';
+    row.appendChild(c); chips.push(c); }
+  return { row, chips, dir };
+});
+const placeRows = () => rows.forEach(r => { let x = 0; r.chips.forEach(c => { c.style.left = x + 'px'; x += c.offsetWidth + 22; }); r.width = x; });
+
+R.setup({ reel: 'highlights', clips: [], end: END, cover: 2.4,
+  endCard: { tag: 'هر جا زبان کم آوردید،<br><span class="teal">زبونک هست.</span>', sub: 'مکالمه · سخنرانی · زیرنویس · دوبله' } });
+window.TAPS = frames.flatMap(fr => fr.taps.map(x => fr.from + (x - fr.a) * (fr.to - fr.from) / (fr.b - fr.a)));
+window.SFX = [{ kind: 'pop', at: .35 }, ...[0, 1, 2, 3, 4].map(i => ({ kind: 'whoosh', at: seg(i) - .25 })), { kind: 'pop', at: LANGS_AT + .3 }];
+
+let placed = false;
+R.run(t => {
+  if (!placed) { placeRows(); placed = true; }
+  // hook
+  const hout = ease((t - seg(0) + .35) / .4);
+  $('hook').style.opacity = 1 - hout; $('hook').style.transform = `translateY(${hout * -120}px)`;
+  const lk = back((t - .1) / .55); $('hLogo').style.transform = `scale(${clamp(lk, 0, 2)}) rotate(${(1 - clamp(lk)) * -30}deg)`;
+  $('hLogo').style.opacity = clamp((t - .1) / .15);
+  [['hA', .35], ['hB', 1.0]].forEach(([id, a]) => { const k = out((t - a) / .42); $(id).style.opacity = k; $(id).style.transform = `translateY(${(1 - k) * 34}px)`; });
+  // captions
+  caps.forEach((c, i) => R.cap('c' + i, t, c[3] - .2, i + 1 < caps.length ? caps[i + 1][3] - .25 : END));
+  // feature screens: the first rises in, the others slide in from the left (next, in Farsi order) and leave to the right
+  frames.forEach((fr, i) => {
+    const pre = i === 0 ? .5 : .45, vis = t > fr.from - pre && t < fr.to + .45;
+    if (!vis) { fr.f.style.opacity = 0; return; }
+    const local = Math.max(fr.a, fr.a + (t - fr.from) * (fr.b - fr.a) / (fr.to - fr.from));
+    fr.f.contentWindow.renderAt(local);
+    const kin = ease((t - fr.from + pre) / pre), kout = ease((t - fr.to + .05) / .45);
+    const dx = i === 0 ? 0 : (1 - kin) * -1080, dy = i === 0 ? (1 - kin) * 700 : 0;
+    fr.f.style.opacity = Math.min(clamp(kin * 1.6), 1 - clamp(kout * 1.2));
+    fr.f.style.transform = `translate(${X + dx + kout * 1080}px, ${Y + dy}px) scale(${SCALE})`;
+  });
+  // languages
+  const lin = ease((t - LANGS_AT + .4) / .45), lout = ease((t - END) / .35);
+  $('langs').style.opacity = Math.min(lin, 1 - lout); $('langs').style.transform = `translateX(${(1 - lin) * -500}px)`;
+  const nk = back((t - LANGS_AT - .05) / .55);
+  $('lNum').style.transform = `scale(${clamp(nk, 0, 2)})`; $('lNum').style.opacity = clamp((t - LANGS_AT) / .15);
+  const mk = out((t - LANGS_AT) / .35); $('lMore').style.opacity = mk; $('lMore').style.transform = `translateY(${(1 - mk) * 20}px)`;
+  const wk = out((t - LANGS_AT - .35) / .4); $('lWord').style.opacity = wk; $('lWord').style.transform = `translateY(${(1 - wk) * 30}px)`;
+  rows.forEach((r, j) => { const k = out((t - LANGS_AT - .25 - j * .1) / .5), drift = (t - LANGS_AT) * 70 * r.dir;
+    r.row.style.opacity = k; r.row.style.transform = `translateX(${(540 - r.width / 2) + drift + (1 - k) * 200 * r.dir}px)`; });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<title>Zaboonak reel - Video dubbing</title>
+<link rel="stylesheet" href="common.css">
+<style>
+#phone { transform-origin: 50% 40%; }
+.vbox { position: absolute; left: 30px; top: 210px; width: 632px; height: 356px; border-radius: 30px; overflow: hidden; background: #000; }
+.vbox img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 30% 40%; }
+#proc { position: absolute; inset: 0; background: rgba(3,8,12,.74); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+#proc b { font-size: 25px; font-weight: 600; }
+#proc small { font-size: 21px; color: var(--mute); font-weight: 600; }
+#playBtn { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%;
+  background: rgba(0,0,0,.45); border: 2px solid rgba(255,255,255,.6); display: grid; place-items: center; }
+#vsub { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); max-width: 590px; padding: 8px 18px; border-radius: 12px;
+  background: rgba(0,0,0,.62); font-family: Vazirmatn, sans-serif; direction: rtl; font-size: 25px; line-height: 1.55; font-weight: 500; white-space: nowrap; }
+.vprog { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(255,255,255,.2); }
+.vprog i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--teal); }
+.meta { position: absolute; left: 36px; top: 592px; font-size: 24px; color: var(--mute); font-weight: 500; }
+.toggles { position: absolute; left: 30px; top: 646px; display: flex; gap: 16px; }
+.tg { height: 70px; padding: 0 18px 0 20px; border-radius: 36px; border: 2px solid var(--stroke); display: flex; align-items: center; gap: 12px;
+  font-size: 24px; font-weight: 600; background: rgba(15,25,35,.6); }
+.sw { position: relative; width: 50px; height: 28px; border-radius: 14px; background: rgba(255,255,255,.18); }
+.sw i { position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: #fff; }
+.acts { position: absolute; left: 30px; right: 30px; top: 746px; display: flex; gap: 16px; }
+.act { flex: 1; height: 118px; border-radius: 26px; border: 2px solid var(--stroke-soft); background: linear-gradient(rgba(20,32,42,.7), rgba(10,18,26,.7));
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 22px; font-weight: 600; }
+#ready { position: absolute; left: 50%; top: 96px; height: 76px; padding: 0 30px 0 22px; border-radius: 38px; z-index: 15; white-space: nowrap;
+  background: #0E1C24; border: 2px solid rgba(18,175,187,.6); box-shadow: 0 16px 30px -10px rgba(0,0,0,.7);
+  display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 700; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="cap" id="h0"><div class="big">ویدیوی انگلیسی دارید؟</div><div class="big teal" id="h0b">به فارسی بشنویدش.</div></div>
+  <div class="cap" id="h1"><div class="label"><i></i>ویدیو از گوشی خودتان</div><div class="mid">زبونک آن را به فارسی دوبله می&nbsp;کند</div></div>
+  <div class="cap" id="h2"><div class="label"><i></i>قبل</div><div class="mid">صدای اصلی، به انگلیسی</div></div>
+  <div class="cap" id="h3"><div class="label"><i></i>بعد</div><div class="mid">دوبله فارسی، با زیرنویس</div></div>
+
+  <div id="phone"><div id="screen">
+    <div id="ready"><svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#12AFBB"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Your dub is ready</div>
+    <div class="hdr">
+      <div class="btn-sq"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <div class="ttl"><b>Coastal town tour</b></div>
+    </div>
+    <div class="vbox">
+      <img src="coast.jpg" id="frame" alt="">
+      <div id="vsub"></div>
+      <div id="playBtn"><svg width="40" height="40" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></div>
+      <div class="vprog"><i id="vprogI"></i></div>
+      <div id="proc">
+        <svg width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9"/>
+          <circle id="procRing" cx="55" cy="55" r="46" fill="none" stroke="#F8B010" stroke-width="9" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289" transform="rotate(-90 55 55)"/>
+          <text id="procPct" x="55" y="64" text-anchor="middle" font-family="Manrope" font-weight="700" font-size="26" fill="#fff">0%</text></svg>
+        <b>Processing your video</b>
+      </div>
+    </div>
+    <div class="meta">1:00 · Persian dub</div>
+    <div class="toggles">
+      <div class="tg" id="tDub"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5M17 7a4 4 0 010 6M19.5 4.5a7.5 7.5 0 010 11"/></svg>Dub<span class="sw"><i></i></span></div>
+      <div class="tg" id="tSub"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 13h4M13 13h4M7 16h7"/></svg>Subtitles<span class="sw"><i></i></span></div>
+    </div>
+    <div class="acts">
+      <div class="act"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#F8B010" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Save</div>
+      <div class="act"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#3FC4CE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5M5 13v6h14v-6"/></svg>Share</div>
+      <div class="act"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>Delete</div>
+    </div>
+  </div></div>
+</div>
+
+<script src="audio/dub/envelope.js"></script>
+<script src="common.js"></script>
+<script>
+const { $, out, lerp, clamp } = R;
+const procA = .9, ready = 3.1, playTap = 3.55, d_en = 3.8;
+const dubTap = d_en + ENV.d_en.dur + .4, subTap = dubTap + .55;
+const d_fa = subTap + .75;
+const END = d_fa + ENV.d_fa.dur + .7;
+R.setup({ reel: 'dub', end: END, cover: d_fa + ENV.d_fa.dur * .7, taps: [playTap, dubTap, subTap],
+  clips: [{ name: 'd_en', at: d_en }, { name: 'd_fa', at: d_fa }],
+  endCard: { tag: 'ویدیوها را<br><span class="teal">به فارسی بشنوید.</span>', sub: 'دوبله و زیرنویس فارسی' } });
+$('vsub').textContent = 'بیایید از کوچه های رنگارنگ به سمت بندر برویم.';
+
+function toggle(el, on, color) {
+  el.style.borderColor = on ? color : 'rgba(120,200,210,.18)'; el.style.color = on ? color : '#fff';
+  el.querySelector('.sw').style.background = on ? color : 'rgba(255,255,255,.18)';
+  el.querySelector('.sw i').style.transform = `translateX(${on ? 22 : 0}px)`;
+}
+
+R.run(t => {
+  R.cap('h0', t, .05, 1.6); $('h0b').style.opacity = out((t - .55) / .35);
+  R.cap('h1', t, 1.6, d_en - .1); R.cap('h2', t, d_en - .1, dubTap - .1); R.cap('h3', t, dubTap - .1, END);
+  R.phone(t, END, { scale: 1.42, y: 250 });
+  R.tap(t, playTap, $('playBtn')) || R.tap(t, dubTap, $('tDub')) || R.tap(t, subTap, $('tSub'));
+  // processing, then the ready banner
+  const p = R.ease(clamp((t - procA) / (ready - procA - .1)));
+  $('procRing').setAttribute('stroke-dashoffset', 289 * (1 - p)); $('procPct').textContent = Math.round(p * 100) + '%';
+  $('proc').style.opacity = 1 - out((t - ready) / .35);
+  const bk = Math.min(out((t - ready) / .35), 1 - out((t - ready - 1.6) / .3));
+  $('ready').style.opacity = bk; $('ready').style.transform = `translateX(-50%) translateY(${(1 - bk) * -30}px)`;
+  // playing: English first, then the Farsi dub
+  const playing = R.speaking('d_en', t) || R.speaking('d_fa', t);
+  $('playBtn').style.opacity = t < playTap + .1 || (t > R.endOf('d_en') + .1 && t < d_fa - .05) ? 1 : 0;
+  const from = t >= d_fa - .05 ? d_fa : d_en;
+  $('vprogI').style.width = (t >= d_en ? clamp((t - from) / 60 * 100 * 3, 0, 100) : 0) + '%';
+  $('frame').style.transform = `scale(${lerp(1.02, 1.1, clamp((t - d_en) / (END - d_en)))})`;
+  toggle($('tDub'), t >= dubTap + .05, '#3FC4CE'); toggle($('tSub'), t >= subTap + .05, '#F8B010');
+  const sk = Math.min(out((t - d_fa) / .2), 1 - out((t - R.endOf('d_fa') - .4) / .2));
+  $('vsub').style.opacity = t >= d_fa ? sk : 0;
+});
+</script>
+</body>
+</html>

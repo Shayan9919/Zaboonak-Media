@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<title>Zaboonak reel - Speech</title>
+<link rel="stylesheet" href="common.css">
+<style>
+.row { position: absolute; top: 206px; left: 36px; right: 36px; height: 62px; display: flex; align-items: center; gap: 14px; }
+.row .lbl { font-size: 25px; color: var(--mute); font-weight: 500; }
+.row .lang { margin-left: auto; }
+.card { position: absolute; left: 30px; right: 30px; top: 290px; height: 950px; border-radius: 46px; overflow: hidden;
+  background: radial-gradient(420px 340px at 20% 30%, rgba(248,176,16,.10), transparent 70%),
+              linear-gradient(rgba(18,32,42,.95), rgba(10,18,26,.95)); border: 2px solid var(--stroke-soft); padding: 40px 38px; }
+.item { padding-bottom: 26px; margin-bottom: 26px; border-bottom: 2px solid var(--stroke-soft); }
+.item:last-child { border-bottom: 0; }
+.en { font-size: 29px; line-height: 1.42; font-weight: 500; color: rgba(255,255,255,.55); }
+.fa-line { font-family: Vazirmatn, sans-serif; direction: rtl; text-align: right; font-size: 37px; line-height: 1.6; font-weight: 500; margin-top: 12px; }
+.hint { position: absolute; left: 60px; right: 60px; top: 380px; text-align: center; color: var(--mute); font-size: 26px; line-height: 1.5; }
+.toast { position: absolute; left: 50%; top: 1168px; transform: translateX(-50%); height: 68px; padding: 0 30px; border-radius: 34px;
+  background: #12202A; border: 2px solid rgba(18,175,187,.5); display: flex; align-items: center; gap: 12px; font-size: 25px; font-weight: 600;
+  opacity: 0; white-space: nowrap; z-index: 5; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="cap" id="h0"><div class="big">کلاس یا سخنرانی به انگلیسی؟</div><div class="big teal" id="h0b">خط به خط به فارسی بخوانید.</div></div>
+  <div class="cap" id="h1"><div class="label"><i></i>استاد انگلیسی درس می&nbsp;دهد</div><div class="mid">ترجمه فارسی همان لحظه زیر هر جمله می&nbsp;آید</div></div>
+  <div class="cap" id="h2"><div class="label"><i></i>جمله به جمله</div><div class="mid">متن انگلیسی و ترجمه فارسی، زیر هم</div></div>
+  <div class="cap" id="h3"><div class="label"><i></i>بعد از کلاس</div><div class="mid">متن کامل جلسه را ذخیره کنید و دوباره بخوانید</div></div>
+
+  <div id="phone"><div id="screen">
+    <div class="hdr">
+      <div class="btn-sq"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <div class="ttl"><b>Speech Mode</b><small>Follow lectures and talks in Farsi</small></div>
+      <div class="pill"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="#F8B010" stroke-width="6" stroke-dasharray="80 8" transform="rotate(-80 20 20)"/></svg>27 h</div>
+    </div>
+    <div class="row"><span class="lbl">Transcript</span><span class="bars" id="bars"></span>
+      <span class="lang">English → Farsi <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3FC4CE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></div>
+    <div class="card" id="card"><div class="hint" id="hint">Tap the mic — the Farsi translation of the talk will appear here.</div></div>
+    <div class="toast" id="toast"><svg width="28" height="28" viewBox="0 0 24 24" fill="#3FC4CE"><path d="M6 3h12v18l-6-5-6 5z"/></svg>Saved</div>
+    <div class="bar">
+      <div class="cbtn" id="bm"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path id="bmPath" d="M6 3h12v18l-6-5-6 5z"/></svg></div>
+      <div class="cbtn" id="mic"><div class="ring" id="micRing"></div><div class="ring" id="micRing2"></div>
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></svg></div>
+      <div class="cbtn"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></div>
+    </div>
+  </div></div>
+</div>
+
+<script src="audio/speech/envelope.js"></script>
+<script src="common.js"></script>
+<script>
+const { $, out, lerp } = R;
+const tap = 1.15, s1 = 1.45;
+const s2 = s1 + ENV.s1.dur + .45;
+const s3 = s2 + ENV.s2.dur + .4;
+const bmTap = s3 + ENV.s3.dur + .6;
+const END = bmTap + 1.7;
+const ROOM = 'aecho=0.8:0.6:45|80:0.22|0.12';
+R.setup({ reel: 'speech', end: END, cover: bmTap - .1, taps: [tap, bmTap],
+  clips: [{ name: 's1', at: s1, fx: ROOM }, { name: 's2', at: s2, fx: ROOM }, { name: 's3', at: s3, fx: ROOM }],
+  endCard: { tag: 'هر کلاس و سخنرانی را<br><span class="teal">به فارسی دنبال کنید.</span>', sub: 'حالت سخنرانی' } });
+
+const LINES = [
+  ['s1', "Good morning, everyone. Today, we're talking about the heart.", 'صبح همگی بخیر. امروز درباره قلب صحبت می کنیم.'],
+  ['s2', 'It beats about a hundred thousand times a day.', 'قلب روزی حدود صد هزار بار می تپد.'],
+  ['s3', 'And it never takes a single day off.', 'و حتی یک روز هم استراحت نمی کند.'],
+];
+const items = LINES.map(([name, en, fa]) => {
+  const box = document.createElement('div'); box.className = 'item'; $('card').appendChild(box);
+  const e = document.createElement('div'); e.className = 'en'; box.appendChild(e);
+  const f = document.createElement('div'); f.className = 'fa-line'; box.appendChild(f);
+  return { name, box, en: R.words(e, en), fa: R.words(f, fa) };
+});
+const bars = R.bars($('bars'));
+const ring = (id, on, t, off) => { const p = (t * .9 + off) % 1; $(id).style.opacity = on ? (1 - p) * .7 : 0; $(id).style.transform = `scale(${1 + p * .55})`; };
+
+R.run(t => {
+  R.cap('h0', t, .05, 1.42); $('h0b').style.opacity = out((t - .55) / .35);
+  R.cap('h1', t, 1.42, s2 - .1); R.cap('h2', t, s2 - .1, bmTap - .1); R.cap('h3', t, bmTap - .1, END);
+  R.phone(t, END);
+  R.tap(t, tap, $('mic')) || R.tap(t, bmTap, $('bm'));
+  const on = t >= tap + .08 && t < END, lvl = Math.max(...items.map(i => R.env(i.name, t)));
+  $('mic').style.background = on ? 'linear-gradient(145deg,#3FC4CE,#0B7F88)' : 'rgba(255,255,255,.05)';
+  $('mic').style.boxShadow = on ? `0 0 ${20 + 50 * lvl}px rgba(18,175,187,${.35 + .4 * lvl})` : 'none';
+  ring('micRing', on, t, 0); ring('micRing2', on, t, .5);
+  R.setBars(bars, lvl, t);
+  $('hint').style.opacity = 1 - out((t - s1) / .3);
+  items.forEach(i => {
+    const at = R.at[i.name], end = R.endOf(i.name);
+    i.box.style.display = t >= at ? 'block' : 'none';
+    R.stream(i.en, t, at + .15, end + .05, null, 0, 'rgba(255,255,255,.55)');
+    R.stream(i.fa, t, at + ENV[i.name].dur * .45, end + .55);
+  });
+  // bookmark: fills on tap, toast shows
+  const saved = t >= bmTap + .05;
+  $('bmPath').setAttribute('fill', saved ? '#3FC4CE' : 'none'); $('bmPath').setAttribute('stroke', saved ? '#3FC4CE' : '#fff');
+  $('bm').style.background = saved ? 'rgba(18,175,187,.22)' : 'rgba(255,255,255,.05)';
+  const tk = out((t - bmTap - .1) / .3);
+  $('toast').style.opacity = tk; $('toast').style.transform = `translateX(-50%) translateY(${(1 - tk) * 20}px)`;
+});
+</script>
+</body>
+</html>

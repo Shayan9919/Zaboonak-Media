@@ -1,0 +1,15 @@
+{
+  "name": "zaboonak-media",
+  "private": true,
+  "description": "Zaboonak's code-made videos: Instagram reels, the opening animation and the sign-in film.",
+  "scripts": {
+    "setup": "bash scripts/setup.sh",
+    "reel": "node reels/render.cjs",
+    "opening": "node opening/render.cjs",
+    "signin": "python3 signin-film/render.py",
+    "preview": "python3 -m http.server 8000"
+  },
+  "dependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

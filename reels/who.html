@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<title>Zaboonak reel - Who it's for</title>
+<link rel="stylesheet" href="common.css">
+<style>
+.scene { position: absolute; inset: 0; opacity: 0; }
+.fa-t { position: absolute; left: 70px; right: 70px; text-align: center; font-family: Vazirmatn, sans-serif; direction: rtl; font-weight: 700; }
+/* hook + close */
+#hLogo { position: absolute; left: 50%; top: 600px; width: 190px; height: 190px; margin-left: -95px; }
+#hQ { top: 840px; font-size: 104px; line-height: 1.35; }
+#hLine { top: 1040px; font-size: 48px; line-height: 1.65; font-weight: 500; color: rgba(255,255,255,.78); text-wrap: balance; }
+#cA { top: 760px; font-size: 80px; line-height: 1.4; }
+#cB { top: 880px; font-size: 118px; line-height: 1.35; color: var(--teal-bright); }
+.ring { position: absolute; left: 540px; top: 960px; border-radius: 50%; border: 3px solid; transform: translate(-50%, -50%); }
+/* persona */
+.p-title { top: 238px; font-size: 92px; line-height: 1.35; }
+.p-line { top: 392px; font-size: 44px; line-height: 1.6; font-weight: 500; color: rgba(255,255,255,.8); text-wrap: balance; }
+.glow { position: absolute; left: 540px; top: 790px; width: 760px; height: 760px; margin: -380px 0 0 -380px; border-radius: 50%; }
+.icon { position: absolute; left: 540px; top: 790px; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%;
+  border: 4px solid; display: grid; place-items: center; background: rgba(6,14,20,.85); }
+.icon svg { width: 168px; height: 168px; }
+.card { position: absolute; left: 80px; right: 80px; top: 1030px; min-height: 360px; border-radius: 46px; padding: 34px 42px 40px;
+  background: linear-gradient(rgba(18,32,42,.95), rgba(10,18,26,.95)); border: 2px solid var(--stroke); }
+.card .lang { height: 54px; font-size: 24px; }
+.src { margin-top: 26px; font-size: 38px; line-height: 1.38; font-weight: 500; color: rgba(255,255,255,.58); }
+.src.fa { font-size: 40px; line-height: 1.6; text-align: right; }
+.sep { height: 2px; margin: 24px 0 20px; background: var(--stroke-soft); }
+.dst { font-size: 48px; line-height: 1.6; font-weight: 600; text-wrap: balance; }
+.dst.fa { text-align: right; }
+.dst.en { font-size: 44px; line-height: 1.32; font-weight: 700; letter-spacing: -.01em; }
+.chip { position: absolute; left: 50%; top: 1490px; height: 84px; padding: 0 36px; border-radius: 42px; border: 3px solid; white-space: nowrap;
+  display: flex; align-items: center; gap: 14px; font-family: Vazirmatn, sans-serif; direction: rtl; font-size: 36px; font-weight: 700;
+  background: rgba(8,16,22,.9); transform: translateX(-50%); }
+.chip i { width: 14px; height: 14px; border-radius: 50%; background: currentColor; }
+#dots { position: absolute; left: 0; right: 0; top: 1660px; display: flex; justify-content: center; gap: 16px; direction: rtl; }
+#dots span { height: 14px; border-radius: 7px; background: rgba(255,255,255,.22); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="screen" style="display:none"></div>
+  <div class="scene" id="hook">
+    <img src="logo.png" id="hLogo" alt="">
+    <div class="fa-t" id="hQ">زبونک برای کیست؟</div>
+    <div class="fa-t" id="hLine">برای هر کسی که زبان، میان او و دیگران فاصله انداخته است.</div>
+  </div>
+  <div id="people"></div>
+  <div class="scene" id="close">
+    <div id="rings"></div>
+    <div class="fa-t" id="cA">برای همه فارسی زبان&nbsp;ها،</div>
+    <div class="fa-t" id="cB">هر جای دنیا.</div>
+  </div>
+  <div id="dots"></div>
+</div>
+
+<script src="common.js"></script>
+<script>
+const { $, out, lerp, clamp, ease, back } = R;
+const NB = ' ';
+const ICON = {
+  suitcase: '<rect x="20" y="40" width="80" height="56" rx="12"/><path d="M46 40V31a7 7 0 017-7h14a7 7 0 017 7v9M42 40v56M78 40v56"/>',
+  cap: '<path d="M8 46L60 25l52 21-52 21z"/><path d="M30 56v20q30 16 60 0V56M112 46v26"/>',
+  family: '<circle cx="44" cy="40" r="15"/><path d="M16 100q0-36 28-36t28 36"/><circle cx="88" cy="60" r="11"/><path d="M70 100q0-26 18-26t18 26"/><path d="M74 18c-5-8-15-3-10 5l10 9 10-9c5-8-5-13-10-5z"/>',
+  plane: '<path d="M10 58L110 18 84 102 58 76z"/><path d="M58 76L110 18M58 76l-2 24 14-15"/>',
+  film: '<rect x="14" y="26" width="92" height="66" rx="13"/><path d="M50 44l26 15-26 15z"/><path d="M40 104h40"/>',
+};
+// title, line, icon, colour, [source tag, source, target tag, target, direction], feature
+const PEOPLE = [
+  ['تازه مهاجر' + NB + 'ها', 'دکتر، بانک، مدرسه بچه' + NB + 'ها… بدون مترجم.', 'suitcase', '#12AFBB',
+    ['English', 'Please fill in this form and sign at the bottom.', 'Farsi', 'لطفاً این فرم را پر کنید و پایینش را امضا کنید.'], 'مکالمه دوطرفه'],
+  ['دانشجو' + NB + 'ها', 'کلاس و سمینار را لحظه به لحظه به فارسی دنبال کنید.', 'cap', '#F8B010',
+    ['English', 'Your assignment is due next Monday.', 'Farsi', 'مهلت تحویل تکلیفتان دوشنبه آینده است.'], 'حالت سخنرانی'],
+  ['پدربزرگ' + NB + 'ها و مادربزرگ' + NB + 'ها', 'که دلشان می' + NB + 'خواهد با نوه' + NB + 'هایشان حرف بزنند.', 'family', '#3FC4CE',
+    ['English', 'Grandma, I missed you so much!', 'Farsi', 'مامان بزرگ، خیلی دلم برایت تنگ شده بود!'], 'مکالمه دوطرفه'],
+  ['مسافر' + NB + 'ها', 'از فرودگاه تا رستوران، به بیش از ۵۰ زبان.', 'plane', '#F08A24',
+    ['Farsi', 'ببخشید، ایستگاه قطار کجاست؟', 'Turkish', 'Affedersiniz, tren istasyonu nerede?'], 'بیش از ۵۰ زبان'],
+  ['عاشقان فیلم و ویدیو', 'فیلم و ویدیوی خارجی را به فارسی ببینید و بشنوید.', 'film', '#12AFBB',
+    ['English', "I told you I'd come back.", 'Farsi', 'بهت گفته بودم که برمی' + NB + 'گردم.'], 'زیرنویس زنده · دوبله ویدیو'],
+];
+
+// beats: a bar is 1.6 s (the score); hook 2 bars, each person 2 bars, closing line 2 bars
+const BAR = 1.6, HOOK = 0, P0 = 2 * BAR, PER = 2 * BAR;
+const S = PEOPLE.map((_, i) => P0 + i * PER);
+const CLOSE = P0 + PEOPLE.length * PER, END = CLOSE + 2 * BAR;
+
+const arrow = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3FC4CE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const scenes = PEOPLE.map(([title, line, icon, color, [ta, src, tb, dst], feature], i) => {
+  const el = document.createElement('div'); el.className = 'scene'; $('people').appendChild(el);
+  const srcFa = ta === 'Farsi', dstFa = tb === 'Farsi';
+  el.innerHTML = `<div class="glow" style="background:radial-gradient(closest-side, ${color}33, transparent)"></div>
+    <div class="fa-t p-title"${title.length > 20 ? ' style="font-size:74px;top:252px"' : ''}>${title}</div>
+    <div class="fa-t p-line">${line}</div>
+    <div class="icon" style="border-color:${color};box-shadow:0 0 0 12px ${color}1f, 0 0 80px ${color}55">
+      <svg viewBox="0 0 120 120" fill="none" stroke="${color}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${ICON[icon]}</svg></div>
+    <div class="card"><span class="lang">${ta} ${arrow} ${tb}</span>
+      <div class="src ${srcFa ? 'fa' : ''}"></div><div class="sep"></div><div class="dst ${dstFa ? 'fa' : 'en'}"></div></div>
+    <div class="chip" style="border-color:${color};color:${color}"><i></i>${feature}</div>`;
+  const q = s => el.querySelector(s);
+  return { el, at: S[i], color, title: q('.p-title'), line: q('.p-line'), glow: q('.glow'), icon: q('.icon'), card: q('.card'),
+    chip: q('.chip'), src: R.words(q('.src'), src), dst: R.words(q('.dst'), dst) };
+});
+const dots = PEOPLE.map(() => $('dots').appendChild(document.createElement('span')));
+const RCOL = ['#12AFBB', '#F8B010', '#3FC4CE', '#F08A24'];
+const rings = RCOL.map((c, i) => { const d = document.createElement('div'); d.className = 'ring'; d.style.borderColor = c; $('rings').appendChild(d); return d; });
+
+R.setup({ reel: 'who', clips: [], end: END, cover: 2.2,
+  endCard: { tag: 'دیگر زبان،<br><span class="teal">مانع شما نیست.</span>', sub: 'مکالمه · سخنرانی · زیرنویس · دوبله' } });
+window.SFX = [
+  { kind: 'pop', at: .35 },
+  ...S.flatMap(s => [{ kind: 'whoosh', at: s - .2 }, { kind: 'pop', at: s + .25 }, { kind: 'tick', at: s + 2.05 }]),
+  { kind: 'whoosh', at: CLOSE - .2 }, { kind: 'pop', at: CLOSE + .55 },
+];
+
+// slide a scene in from the left (the next thing in Farsi reading order) and out to the right
+const slide = (el, t, a, b) => { const kin = ease((t - a + .3) / .5), kout = ease((t - b + .25) / .45);   // the next one is in before this one leaves
+  el.style.opacity = Math.min(clamp(kin * 1.5), 1 - kout); el.style.transform = `translateX(${(1 - kin) * -260 + kout * 320}px)`;
+  return t > a - .4 && t < b + .3; };
+const rise = (el, t, a, dy = 34) => { const k = out((t - a) / .42); el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * dy}px)`; };
+
+R.run(t => {
+  // hook
+  const hk = slide($('hook'), t, HOOK - .5, S[0]);
+  if (hk) { const lk = back((t - .1) / .55); $('hLogo').style.transform = `scale(${clamp(lk, 0, 2)}) rotate(${(1 - clamp(lk)) * -30}deg)`;
+    $('hLogo').style.opacity = clamp((t - .1) / .15); rise($('hQ'), t, .35); rise($('hLine'), t, 1.0); }
+  // people
+  scenes.forEach((p, i) => {
+    const next = i + 1 < scenes.length ? S[i + 1] : CLOSE;
+    if (!slide(p.el, t, p.at, next)) return;
+    rise(p.title, t, p.at + .05); rise(p.line, t, p.at + .3);
+    const ik = back((t - p.at - .2) / .5);
+    p.icon.style.transform = `scale(${clamp(ik, 0, 2) * (1 + .025 * Math.sin((t - p.at) * 3))})`; p.icon.style.opacity = clamp((t - p.at - .2) / .15);
+    p.glow.style.opacity = .6 + .4 * Math.sin((t - p.at) * 2.2); p.glow.style.transform = `scale(${lerp(.7, 1.05, out((t - p.at) / 1.5))})`;
+    rise(p.card, t, p.at + .55, 40);
+    R.stream(p.src, t, p.at + .7, p.at + 1.15, null, 0, 'rgba(255,255,255,.58)');
+    R.stream(p.dst, t, p.at + 1.25, p.at + 2.0);
+    p.card.style.borderColor = t > p.at + 1.25 && t < p.at + 2.2 ? p.color + 'aa' : 'rgba(120,200,210,.18)';
+    const ck = back((t - p.at - 2.05) / .4);
+    p.chip.style.opacity = clamp((t - p.at - 2.05) / .12); p.chip.style.transform = `translateX(-50%) scale(${clamp(ck, 0, 2)})`;
+  });
+  // progress dots under the people
+  const live = t > S[0] - .3 && t < CLOSE;
+  $('dots').style.opacity = live ? clamp((t - S[0] + .3) / .3) * (1 - clamp((t - CLOSE + .4) / .3)) : 0;
+  const cur = Math.max(0, Math.min(scenes.length - 1, Math.floor((t - P0 + .05) / PER)));
+  dots.forEach((d, i) => { d.style.width = (i === cur ? 54 : 14) + 'px'; d.style.background = i === cur ? scenes[i].color : 'rgba(255,255,255,.22)'; });
+  // closing line with colour rings
+  if (slide($('close'), t, CLOSE, END + .3)) {
+    rise($('cA'), t, CLOSE + .1); const bk = back((t - CLOSE - .55) / .5);
+    $('cB').style.opacity = clamp((t - CLOSE - .55) / .15); $('cB').style.transform = `scale(${lerp(.7, 1, clamp(bk, 0, 1.2))})`;
+    rings.forEach((r, i) => { const x = ((t - CLOSE) * .45 + i / rings.length) % 1;
+      const d = lerp(260, 1250, x); r.style.width = r.style.height = d + 'px'; r.style.opacity = Math.sin(Math.PI * x) * .45 * clamp((t - CLOSE) / .4); });
+  }
+  // the end card replaces the close
+  const ek = out((t - END) / .4); $('close').style.opacity = parseFloat($('close').style.opacity || 0) * (1 - ek);
+});
+</script>
+</body>
+</html>

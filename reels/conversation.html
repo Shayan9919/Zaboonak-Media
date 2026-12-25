@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<title>Zaboonak reel - Conversation</title>
+<link rel="stylesheet" href="common.css">
+<style>
+.card { position: absolute; left: 30px; right: 30px; border-radius: 46px; overflow: hidden;
+  background: linear-gradient(rgba(18,32,42,.95), rgba(10,18,26,.95)); border: 2px solid var(--stroke-soft); }
+.card .wash { position: absolute; inset: 0; pointer-events: none; }
+.card .row { position: absolute; top: 34px; left: 36px; right: 36px; height: 58px; display: flex; align-items: center; gap: 16px; }
+.lang.plain { border: 0; background: none; padding: 0; }
+.round { width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(18,175,187,.45); display: grid; place-items: center; margin-left: auto; }
+.text { position: absolute; left: 40px; right: 40px; top: 128px; font-size: 41px; line-height: 1.42; font-weight: 500; text-wrap: balance; }
+.text.fa { font-size: 42px; line-height: 1.7; text-align: right; }
+.flip { position: absolute; left: 50%; top: 664px; width: 108px; height: 108px; margin-left: -54px; border-radius: 50%;
+  background: #071016; border: 3px solid var(--teal); box-shadow: 0 0 0 8px rgba(18,175,187,.14), 0 0 40px rgba(18,175,187,.35);
+  display: grid; place-items: center; z-index: 3; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="cap" id="h0"><div class="big">زبان طرف مقابل را بلد نیستید؟</div><div class="big teal" id="h0b">فقط فارسی حرف بزنید.</div></div>
+  <div class="cap" id="h1"><div class="label"><i></i>داروساز می&nbsp;گوید</div><div class="quote-en">“Hi! How can I help you today?”</div></div>
+  <div class="cap" id="h2"><div class="label"><i></i>روی صفحه شما</div><div class="mid">به فارسی ترجمه و برایتان خوانده می&nbsp;شود</div></div>
+  <div class="cap" id="h3"><div class="label"><i></i>شما به فارسی جواب می&nbsp;دهید</div><div class="mid">«سلام. سرما خورده ام و گلویم خیلی درد می&nbsp;کند.»</div></div>
+  <div class="cap" id="h4"><div class="label"><i></i>سمت داروساز</div><div class="mid">به انگلیسی نوشته و خوانده می&nbsp;شود</div></div>
+
+  <div id="phone"><div id="screen">
+    <div class="hdr">
+      <div class="btn-sq"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <div class="ttl"><b>Two-Way Conversation</b><small>Face-to-face chat, translated both ways</small></div>
+      <div class="pill"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="#F8B010" stroke-width="6" stroke-dasharray="80 8" transform="rotate(-80 20 20)"/></svg>27 h</div>
+    </div>
+    <div class="card" id="cardEn" style="top:206px;height:500px">
+      <div class="wash" style="background:radial-gradient(360px 300px at 70% 78%, rgba(18,175,187,.22), transparent 70%)"></div>
+      <div class="row"><span class="lang">English <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3FC4CE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+        <span class="bars" id="barsEn"></span>
+        <span class="round"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#3FC4CE" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="10" rx="2"/><path d="M7 19h1M10 19h1M13 19h1M16 19h1M7 10h10"/></svg></span></div>
+      <div class="text" id="textEn"></div>
+    </div>
+    <div class="flip"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5M5 9l4-4 4 4" stroke="#3FC4CE"/><path d="M15 6v13M11 15l4 4 4-4" stroke="#F8B010"/></svg></div>
+    <div class="card" id="cardFa" style="top:722px;height:510px">
+      <div class="wash" style="background:radial-gradient(330px 280px at 18% 14%, rgba(248,176,16,.20), transparent 70%)"></div>
+      <div class="row"><span class="lang plain">Farsi</span><span class="bars" id="barsFa"></span></div>
+      <div class="text fa" id="textFa"></div>
+    </div>
+    <div class="bar">
+      <div class="cbtn"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-5-6 5z"/></svg></div>
+      <div class="cbtn" id="mic"><div class="ring" id="micRing"></div><div class="ring" id="micRing2"></div>
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></svg></div>
+      <div class="cbtn" id="spk"><div class="ring" id="spkRing"></div>
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><g id="spkWaves"><path d="M16 9a4 4 0 010 6M18.5 6.5a7.5 7.5 0 010 11"/></g></svg></div>
+    </div>
+  </div></div>
+</div>
+
+<script src="audio/conversation/envelope.js"></script>
+<script src="common.js"></script>
+<script>
+const { $, out, lerp } = R;
+// the timeline follows the recorded voices
+const tap = 1.15, a_en = 1.45;
+const a_fa = a_en + ENV.a_en.dur + .3;
+const b_fa = a_fa + ENV.a_fa.dur + .35;
+const b_en = b_fa + ENV.b_fa.dur + .35;
+const END = b_en + ENV.b_en.dur + .25;
+R.setup({ reel: 'conversation', end: END, cover: END - .1, taps: [tap],
+  clips: [{ name: 'a_en', at: a_en }, { name: 'a_fa', at: a_fa }, { name: 'b_fa', at: b_fa }, { name: 'b_en', at: b_en }],
+  endCard: { tag: 'با همه حرف بزنید.<br><span class="teal">به فارسی.</span>', sub: 'مکالمه دوطرفه، با ترجمه زنده' } });
+
+const wFa = R.words($('textFa'), 'سلام! امروز چطور می توانم کمکتان کنم؟');
+const wEn = R.words($('textEn'), 'Hi. I have a cold, and my throat really hurts.');
+const bEn = R.bars($('barsEn')), bFa = R.bars($('barsFa'));
+const ring = (id, on, t, off) => { const p = (t * .9 + off) % 1; $(id).style.opacity = on ? (1 - p) * .7 : 0; $(id).style.transform = `scale(${1 + p * .55})`; };
+
+R.run(t => {
+  R.cap('h0', t, .05, 1.42); $('h0b').style.opacity = out((t - .55) / .35);
+  R.cap('h1', t, 1.42, a_fa - .15); R.cap('h2', t, a_fa - .15, b_fa - .15); R.cap('h3', t, b_fa - .15, b_en - .1); R.cap('h4', t, b_en - .1, END);
+  R.phone(t, END);
+  R.tap(t, tap, $('mic'));
+  const on = t >= tap + .08 && t < END, lvl = Math.max(R.env('a_en', t), R.env('b_fa', t));
+  $('mic').style.background = on ? 'linear-gradient(145deg,#3FC4CE,#0B7F88)' : 'rgba(255,255,255,.05)';
+  $('mic').style.boxShadow = on ? `0 0 ${20 + 50 * lvl}px rgba(18,175,187,${.35 + .4 * lvl})` : 'none';
+  ring('micRing', on, t, 0); ring('micRing2', on, t, .5);
+  const read = Math.max(R.env('a_fa', t), R.env('b_en', t)), reading = R.speaking('a_fa', t) || R.speaking('b_en', t);
+  $('spk').style.background = reading ? 'rgba(18,175,187,.22)' : 'rgba(255,255,255,.05)';
+  $('spkRing').style.opacity = reading ? .4 + .6 * read : 0; $('spkRing').style.transform = `scale(${1 + .18 * read})`;
+  $('spkWaves').style.opacity = .55 + .45 * read;
+  R.setBars(bEn, R.env('a_en', t), t); R.setBars(bFa, R.env('b_fa', t), t);
+  $('cardEn').style.borderColor = `rgba(18,175,187,${.10 + .5 * Math.max(R.env('a_en', t), R.speaking('b_en', t) ? .6 : 0)})`;
+  $('cardFa').style.borderColor = `rgba(248,176,16,${.06 + .45 * Math.max(R.env('b_fa', t), R.speaking('a_fa', t) ? .6 : 0)})`;
+  R.stream(wFa, t, a_en + .3, R.endOf('a_en') + .15, a_fa, ENV.a_fa.dur);
+  R.stream(wEn, t, b_fa + .35, R.endOf('b_fa') + .2, b_en, ENV.b_en.dur);
+});
+</script>
+</body>
+</html>

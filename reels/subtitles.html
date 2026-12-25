@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<title>Zaboonak reel - Live subtitles</title>
+<link rel="stylesheet" href="common.css">
+<style>
+.row { position: absolute; top: 206px; left: 36px; right: 36px; height: 62px; display: flex; align-items: center; gap: 14px; }
+.row .lbl { font-size: 25px; color: var(--mute); font-weight: 500; }
+.row .lang { margin-left: auto; }
+.card { position: absolute; left: 30px; right: 30px; top: 290px; height: 640px; border-radius: 46px; overflow: hidden;
+  background: radial-gradient(420px 340px at 30% 30%, rgba(18,175,187,.14), transparent 70%),
+              linear-gradient(rgba(18,32,42,.95), rgba(10,18,26,.95)); border: 2px solid var(--stroke-soft); }
+.hint { position: absolute; left: 70px; right: 70px; top: 270px; text-align: center; color: var(--mute); font-size: 27px; line-height: 1.5; }
+.note { position: absolute; left: 60px; right: 60px; top: 980px; text-align: center; color: rgba(138,152,164,.8); font-size: 21px; line-height: 1.5; }
+#start { background: rgba(7,16,22,.9); border: 3px solid var(--teal); box-shadow: 0 0 0 8px rgba(18,175,187,.14), 0 0 30px rgba(18,175,187,.35); }
+#video { position: absolute; inset: 0; z-index: 10; overflow: hidden; background: #000; }
+#video img { position: absolute; left: 50%; top: 0; height: 100%; transform-origin: 40% 40%; }
+.streak { position: absolute; width: 2px; background: linear-gradient(rgba(255,255,255,0), rgba(220,235,255,.45)); border-radius: 1px; }
+.vshade { position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.45), transparent 14%, transparent 70%, rgba(0,0,0,.55)); }
+.prog { position: absolute; left: 40px; right: 40px; top: 1352px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.25); }
+.prog i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: #fff; }
+#sub { position: absolute; left: 36px; right: 36px; top: 1120px; min-height: 140px; border-radius: 28px; padding: 22px 30px 24px 78px;
+  background: rgba(6,14,20,.84); border: 2px solid rgba(18,175,187,.5); box-shadow: 0 20px 40px -10px rgba(0,0,0,.6);
+  font-family: Vazirmatn, sans-serif; direction: rtl; text-align: right; font-size: 35px; line-height: 1.6; font-weight: 500; z-index: 12; }
+#sub img { position: absolute; left: 18px; bottom: 14px; width: 40px; height: 40px; opacity: .9; }
+#sub .grip { position: absolute; left: 50%; top: 8px; width: 54px; height: 5px; margin-left: -27px; border-radius: 3px; background: rgba(255,255,255,.25); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="cap" id="h0"><div class="big">فیلم انگلیسی، بدون زیرنویس؟</div><div class="big teal" id="h0b">زیرنویس فارسی، همان لحظه.</div></div>
+  <div class="cap" id="h1"><div class="label"><i></i>در زبونک</div><div class="mid">زیرنویس زنده را روشن کنید</div></div>
+  <div class="cap" id="h2"><div class="label"><i></i>ویدیو را در هر برنامه ای پخش کنید</div><div class="mid">زیرنویس فارسی روی تصویر می&nbsp;آید</div></div>
+  <div class="cap" id="h3"><div class="label"><i></i>در یک پنجره شناور</div><div class="mid">حتی روی برنامه&nbsp;های دیگر</div></div>
+
+  <div id="phone"><div id="screen">
+    <div class="hdr">
+      <div class="btn-sq"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <div class="ttl"><b>Live Subtitles</b><small>Translate live video with subtitle overlay</small></div>
+      <div class="pill"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="#F8B010" stroke-width="6" stroke-dasharray="80 8" transform="rotate(-80 20 20)"/></svg>27 h</div>
+    </div>
+    <div class="row"><span class="lbl">Transcript</span>
+      <span class="lang">English → Farsi <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3FC4CE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></div>
+    <div class="card"><div class="hint">Persian subtitles from this session will appear here.</div></div>
+    <div class="bar">
+      <div class="cbtn"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-5-6 5z"/></svg></div>
+      <div class="cbtn"><svg width="40" height="40" viewBox="0 0 24 24" fill="#fff"><path d="M12 3.2l9 7.6V21h-6.2v-6h-5.6v6H3V10.8z"/></svg></div>
+      <div class="cbtn" id="start"><svg width="38" height="38" viewBox="0 0 24 24" fill="#3FC4CE"><path d="M8 5v14l11-7z"/></svg></div>
+    </div>
+    <div id="video">
+      <img src="rain.jpg" id="frame" alt="">
+      <div id="rain"></div>
+      <div class="vshade"></div>
+      <div class="prog"><i id="progI"></i></div>
+      <div id="sub"><div class="grip"></div><img src="logo.png" alt=""><div id="subText"></div></div>
+    </div>
+  </div></div>
+</div>
+
+<script src="audio/subtitles/envelope.js"></script>
+<script src="common.js"></script>
+<script>
+const { $, out, lerp, clamp } = R;
+const tap = 1.5, sw = 1.85, v1 = 2.55;
+const v2 = v1 + ENV.v1.dur + .45;
+const END = v2 + ENV.v2.dur + 1.5;
+R.setup({ reel: 'subtitles', end: END, cover: v2 + ENV.v2.dur + .6, taps: [tap],
+  clips: [{ name: 'v1', at: v1 }, { name: 'v2', at: v2 }],
+  ambience: { kind: 'rain', from: sw, to: END + .4, gain: 0.5 },
+  endCard: { tag: 'زیرنویس فارسی<br><span class="teal">روی هر ویدیو.</span>', sub: 'زیرنویس زنده' } });
+
+// subtitle lines in the floating window
+const p1 = document.createElement('div'), p2 = document.createElement('div');
+$('subText').append(p1, p2);
+const w1 = R.words(p1, 'باورم نمی شود که بعد از این همه سال، دوباره اینجا ببینمت.');
+const w2 = R.words(p2, 'بهت گفته بودم که برمی گردم.');
+// rain streaks (fixed seeds, so every render is the same)
+const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+const streaks = Array.from({ length: 80 }, (_, i) => { const d = document.createElement('div'); d.className = 'streak';
+  d.style.height = (40 + rnd(i, 1) * 50) + 'px'; d.style.opacity = .3 + rnd(i, 2) * .6; $('rain').appendChild(d); return d; });
+
+R.run(t => {
+  R.cap('h0', t, .05, 1.6); $('h0b').style.opacity = out((t - .55) / .35);
+  R.cap('h1', t, 1.6, v1 - .1); R.cap('h2', t, v1 - .1, v2 - .1); R.cap('h3', t, v2 - .1, END);
+  R.phone(t, END);
+  R.tap(t, tap, $('start'));
+  // switch from Zaboonak to the video app
+  const k = R.ease((t - sw) / .5);
+  $('video').style.transform = `translateX(${(1 - k) * 100}%)`; $('video').style.visibility = t >= sw ? 'visible' : 'hidden';
+  const z = lerp(1.04, 1.14, clamp((t - sw) / (END - sw)));
+  $('frame').style.transform = `translateX(-50%) scale(${z}) translateX(${lerp(-10, 14, clamp((t - sw) / (END - sw)))}px)`;
+  streaks.forEach((s, i) => { const speed = 1100 + rnd(i, 3) * 700;
+    s.style.left = (rnd(i, 4) * 720 - 20 + ((t * speed) % 1600) * .14) + 'px';
+    s.style.top = (((rnd(i, 5) * 1600 + t * speed) % 1600) - 100) + 'px'; s.style.transform = 'rotate(8deg)'; });
+  $('progI').style.width = (28 + (t - sw) * 1.2) + '%';
+  // the floating subtitle window
+  const sk = out((t - (sw + .5)) / .4);
+  $('sub').style.opacity = sk; $('sub').style.transform = `translateY(${(1 - sk) * 30}px)`;
+  p1.style.display = t < v2 - .05 ? 'block' : 'none'; p2.style.display = t >= v2 - .05 ? 'block' : 'none';
+  R.stream(w1, t, v1 + .35, R.endOf('v1') + .2);
+  R.stream(w2, t, v2 + .15, R.endOf('v2') + .25);
+});
+</script>
+</body>
+</html>

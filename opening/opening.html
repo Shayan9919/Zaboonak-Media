@@ -1,0 +1,98 @@
+<!doctype html><html><body style="margin:0;background:#fafafa">
+<canvas id="c" width="960" height="960"></canvas>
+<script>
+// Zaboonak opening: rebuilt in code. Motion curves measured from the original intro, frame by frame.
+const C=document.getElementById('c'), X=C.getContext('2d');
+const P=window.P={"dSide": 75, "dTop": -45, "dBottom": 34, "wSide": 0.07250000000000001, "wBottom": 0.019999999999999997, "shDark": 51, "shSig": 10.25, "shRing": 0, "ball": {"cx": 478.875, "cy": 323.25, "rx": 159.75, "ry": 159.75}, "ink": "rgb(13,24,42)", "rimD": 35.75, "rimW": 0.04200000000000001};
+let IM={}, LENS, FEATS, TRACK, BUBCOL; const OC=document.createElement('canvas'); OC.width=960; OC.height=960; const OX=OC.getContext('2d',{willReadFrequently:true});
+async function load(){
+  const li=s=>new Promise(r=>{const i=new Image(); i.onload=()=>r(i); i.src=s;});
+  IM.teal=await li('teal.png'); IM.yellow=await li('yellow.png'); IM.word=await li('wordmark.png');
+  LENS=await (await fetch('lens.json')).json(); FEATS=await (await fetch('feats.json')).json(); TRACK=await (await fetch('track.json')).json(); BUBCOL=await (await fetch('bubcol.json')).json();
+}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t);};
+// morph / bounce tables from the original's silhouette widths
+const M={43:.018,44:.062,45:.239,46:.389,47:.584,48:.796,49:.938};
+const K={50:1.018,51:1.035,52:1.035,53:1.035,54:1.021,55:1.009,56:1.003};
+const KY={68:.983,69:.971,70:.966,71:.966};
+function lensR(th){ // polar radius of the lens outline
+  let k=(th/(2*Math.PI))*720; k=((k%720)+720)%720; const i=Math.floor(k), f=k-i;
+  return LENS.r[i]*(1-f)+LENS.r[(i+1)%720]*f;
+}
+function ballR(th){const b=P.ball, c=Math.cos(th), s=Math.sin(th); return 1/Math.sqrt(c*c/(b.rx*b.rx)+s*s/(b.ry*b.ry));}
+function drawBubble(img,box,ref,isLeft,tint){
+  if(!box || box[4]<50) return;
+  const [L,R,T,B]=box;
+  const sy=(B-T)/(ref.B-ref.T), sx=sy;   // even scale: the bubble slides in and shrinks
+  const ex=isLeft? L-ref.L*sx : R-ref.R*sx;
+  OX.setTransform(1,0,0,1,0,0); OX.clearRect(0,0,960,960);
+  OX.save(); OX.beginPath(); if(isLeft) OX.rect(0,0,480,960); else OX.rect(480,0,480,960); OX.clip();
+  OX.setTransform(sx,0,0,sy,ex,T-ref.T*sy); OX.drawImage(img,0,0); OX.restore();
+  if(tint){ const x0=isLeft?150:480, im=OX.getImageData(x0,120,330,440), d=im.data;
+    for(let i=0;i<d.length;i+=4){ d[i]*=tint[0]; d[i+1]*=tint[1]; d[i+2]*=tint[2]; }
+    OX.putImageData(im,x0,120); }
+  X.drawImage(OC,0,0);
+}
+function face(n){
+  const m = n<=42?0 : n>=50?1 : (M[n]??1), k=K[n]??1, ky=KY[n]??1;
+  const q=sstep(22,36,n), s=0.3*sstep(1,4,n)+0.7*sstep(22,36,n);
+  const cx=LENS.cx*(1-m)+P.ball.cx*m, cy=LENS.cy*(1-m)+P.ball.cy*m;
+  const x0=Math.floor(cx-210), x1=Math.ceil(cx+210), y0=Math.floor(cy-200), y1=Math.min(531,Math.ceil(cy+230));
+  const img=X.getImageData(x0,y0,x1-x0,y1-y0), d=img.data, w=x1-x0;
+  for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++){
+    const dx=x+0.5-cx, dy=(y+0.5-cy)/ky, th=Math.atan2(dy,dx), dist=Math.hypot(dx,dy);
+    const R=k*((1-m)*lensR(th)+m*ballR(th));
+    const sn=Math.sin(th), down=Math.max(0,sn), up=Math.max(0,-sn);
+    const o=((y-y0)*w+(x-x0))*4;
+    const a=clamp(R-dist+0.5,0,1);
+    let fr=d[o],fg=d[o+1],fb=d[o+2];
+    if(dist>R-1){ // drop shadow on whatever is underneath
+      const e=dist-R, S=P.shDark*Math.pow(down,0.8)+P.shRing;
+      const dark=s*S*Math.exp(-Math.pow(Math.max(0,e-2),2)/(2*P.shSig*P.shSig));
+      const f=1-dark/250; fr*=f; fg*=f; fb*=f;
+    }
+    if(a>0){
+      const rho=dist/R, D=P.dSide+P.dBottom*Math.pow(down,1.3)+P.dTop*Math.pow(up,1.5), wd=P.wSide+P.wBottom*down;
+      const v=250-q*(D*Math.exp(-(1-rho)/wd)+P.rimD*Math.exp(-(1-rho)/P.rimW));
+      fr=fr*(1-a)+v*a; fg=fg*(1-a)+v*a; fb=fb*(1-a)+v*a;
+    }
+    d[o]=fr; d[o+1]=fg; d[o+2]=fb;
+  }
+  X.putImageData(img,x0,y0);
+}
+function features(n){
+  const bl=FEATS[n-1].filter(b=>b[1]>270&&b[0]>395&&b[2]<560&&(b[3]-b[1])<52);
+  X.fillStyle=P.ink; X.strokeStyle=P.ink; X.lineCap='round';
+  for(const [l,t,r,b] of bl){
+    const w=r-l, h=b-t, cx=(l+r)/2;
+    if(h>30){ X.beginPath(); X.ellipse(cx,(t+b)/2,w/2,h/2,0,0,2*Math.PI); X.fill(); continue; }
+    const isSmile=t>335, th=isSmile?7.2:7.0; X.lineWidth=th;
+    const half=(w-th)/2, sag=h-th;
+    X.beginPath();
+    if(isSmile){ const y=t+th/2; X.moveTo(cx-half,y); X.quadraticCurveTo(cx,y+2*sag,cx+half,y); }
+    else { const y=b-th/2; X.moveTo(cx-half,y); X.quadraticCurveTo(cx,y-2*sag,cx+half,y); }
+    X.stroke();
+  }
+}
+window.renderAt=function(n){
+  X.setTransform(1,0,0,1,0,0); X.fillStyle='#fafafa'; X.fillRect(0,0,960,960);
+  X.drawImage(IM.word,0,532);
+  const tr=TRACK[n-1];
+  const bc=BUBCOL[Math.min(n,34)-1], b1=BUBCOL[0];
+  const tt=bc&&bc[0]?[1,bc[0][1]/b1[0][1],bc[0][2]/b1[0][2]]:null, yt=bc&&bc[1]?[bc[1][0]/b1[1][0],bc[1][1]/b1[1][1],Math.max(bc[1][2],1)/b1[1][2]]:null;
+  drawBubble(IM.teal,tr.teal,{L:170,T:148,B:529},true,tt);
+  drawBubble(IM.yellow,tr.yel,{R:787,T:148,B:529},false,yt);
+  face(n); features(n);
+  return C.toDataURL('image/png');
+};
+window.score=async function(n){
+  if(!window.ORIG) window.ORIG={};
+  if(!ORIG[n]){ const i=await new Promise(r=>{const im=new Image(); im.onload=()=>r(im); im.src='orig/'+String(n).padStart(2,'0')+'.png';});
+    const c=document.createElement('canvas'); c.width=960; c.height=960; const x=c.getContext('2d'); x.drawImage(i,0,0); ORIG[n]=x.getImageData(260,130,440,400).data; }
+  window.renderAt(n); const a=X.getImageData(260,130,440,400).data, b=ORIG[n]; let s=0;
+  for(let i=0;i<a.length;i+=4) s+=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);
+  return s/(a.length/4);
+};
+window.READY=load();
+</script></body></html>

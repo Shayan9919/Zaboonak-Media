@@ -1,0 +1,830 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Zaboonak Sign-in Film (source)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Vazirmatn:wght@400;500;600;700&family=ZCOOL+KuaiLe&display=swap">
+<style>html, body { margin: 0; background: #ECE6DA; } canvas { display: block; width: 100%; max-width: 720px; height: auto; margin: 0 auto; }</style>
+<canvas id="film" width="720" height="880"></canvas>
+<script>
+(() => {
+  // The world is painted 720×1280. The sign-in card shows a 720×VH window of it that pans down
+  // as the story moves. Two layouts: 'tall' for modern phones, 'compact' for short screens (iPhone SE).
+  // ?layout=tall|compact picks one; ?clean leaves out the progress bars and scene title, which the
+  // app draws itself (below the status bar, and translatable).
+  const Q = new URLSearchParams(location.search);
+  const LAYOUTS = {
+    // top: how far down the first bubble must start so the app's status bar and title stay clear of it
+    tall: { vh: 880, top: 130, cams: [[20, 170], [4, 414], [20, 328], [200, 200]] },
+    compact: { vh: 756, top: 60, cams: [[90, 338], [74, 582], [90, 496], [380, 380]] },
+  };
+  const LAYOUT = LAYOUTS[Q.get('layout')] || LAYOUTS.tall, CLEAN = Q.has('clean');
+  const W = 720, H = 1280, VH = LAYOUT.vh, LOOP = 10.2;
+  const film = document.getElementById('film');
+  film.height = VH;
+  const ctx = film.getContext('2d');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const PAPER = '#ECE6DA', CHAR = '#2B2622';
+
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const clamp = v => v < 0 ? 0 : v > 255 ? 255 : v | 0;
+  const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const seg = (t, a, b) => clamp01((t - a) / (b - a));
+  function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const flow = (x, y) => 0.55 * Math.sin(x * 0.011 + y * 0.004) + 0.35 * Math.cos(y * 0.013 - x * 0.002);
+
+  // ── source drawings (flat colour; the painter turns them into brushwork) ──
+  function grad(c, x0, y0, x1, y1, stops) { const g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; }
+  function poly(c, pts, fill) { c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.closePath(); c.fillStyle = fill; c.fill(); }
+  function ell(c, x, y, rx, ry, fill, rot = 0) { c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); c.fillStyle = fill; c.fill(); }
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+
+  // shared pieces: a face seen from the front, and a person seen from behind (same pose in every scene)
+  function frontHead(c, x, y, light, dark) {
+    ell(c, x - 58, y + 6, 11, 19, dark); ell(c, x + 58, y + 6, 11, 19, dark);
+    const g = c.createRadialGradient(x + 20, y - 34, 10, x, y, 80); g.addColorStop(0, light); g.addColorStop(1, dark);
+    ell(c, x, y, 58, 72, g);
+  }
+  function faceDetail(c, x, y, o = {}) {
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    const ink = '#231C18';
+    ell(c, x - 24, y - 1, 4.2, 3.6, ink); ell(c, x + 25, y - 1, 4.2, 3.6, ink);
+    if (o.lashes) {
+      c.strokeStyle = ink; c.lineWidth = 2.4;
+      c.beginPath(); c.moveTo(x - 29, y - 3); c.lineTo(x - 34, y - 7); c.stroke();
+      c.beginPath(); c.moveTo(x + 30, y - 3); c.lineTo(x + 35, y - 7); c.stroke();
+    }
+    c.strokeStyle = o.brow || '#3A2B23'; c.lineWidth = o.browW || 4;
+    c.beginPath(); c.moveTo(x - 40, y - 20); c.quadraticCurveTo(x - 25, y - 28, x - 10, y - 22); c.stroke();
+    c.beginPath(); c.moveTo(x + 10, y - 22); c.quadraticCurveTo(x + 25, y - 28, x + 40, y - 20); c.stroke();
+    c.strokeStyle = o.nose || '#9C6448'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(x + 3, y + 8); c.bezierCurveTo(x + 8, y + 24, x + 4, y + 32, x - 6, y + 30); c.stroke();
+    c.strokeStyle = o.lip || '#8E4E3E'; c.lineWidth = 3.6;
+    c.beginPath(); c.moveTo(x - 16, y + 46); c.quadraticCurveTo(x + 1, y + 54, x + 18, y + 46); c.stroke();
+  }
+  function backBody(c, top) {
+    c.beginPath(); c.moveTo(16, H); c.lineTo(22, 1108); c.bezierCurveTo(34, 1022, 104, 982, 205, 978); c.bezierCurveTo(306, 982, 372, 1022, 386, 1108); c.lineTo(394, H); c.closePath();
+    c.fillStyle = grad(c, 0, 980, 400, 1280, [[0, top[0]], [1, top[1]]]); c.fill();
+  }
+  function hairStrands(c, col) {
+    c.lineCap = 'round'; c.strokeStyle = col; c.lineWidth = 1.6;
+    [[176, 0], [214, 1], [244, 2]].forEach(([x, k]) => { c.beginPath(); c.moveTo(x, 770 + k * 8); c.quadraticCurveTo(x + 14, 850, x - 4, 924); c.stroke(); });
+  }
+
+  // ════════ scene 1 · at the doctor ════════
+  function drawClinic(c) {
+    c.fillStyle = grad(c, 0, 0, 0, 820, [[0, '#BCD0CA'], [1, '#9FB6AF']]); c.fillRect(0, 0, W, 820);
+    c.fillStyle = '#8EA79F'; c.fillRect(0, 640, W, 180);
+    c.fillStyle = '#E8E1D3'; c.fillRect(0, 630, W, 12);
+    c.fillStyle = grad(c, 0, 800, 0, H, [[0, '#A9835F'], [1, '#76553C']]); c.fillRect(0, 800, W, H - 800);
+    // window, backlit
+    c.fillStyle = '#EFE9DD'; c.fillRect(470, 104, 230, 432);
+    c.fillStyle = grad(c, 0, 120, 0, 520, [[0, '#D3EBF0'], [0.7, '#F4EFDF'], [1, '#F8F0DA']]); c.fillRect(486, 120, 198, 400);
+    ell(c, 540, 470, 70, 60, '#7FA779'); ell(c, 630, 450, 80, 74, '#6B9867'); ell(c, 590, 500, 90, 44, '#88B07F');
+    c.fillStyle = '#EFE9DD'; c.fillRect(580, 120, 12, 400); c.fillRect(486, 312, 198, 12);
+    poly(c, [486, 530, 684, 530, 620, 1280, 180, 1280], 'rgba(255,248,226,0.20)');
+    // certificates
+    c.fillStyle = '#5A4030'; c.fillRect(64, 160, 160, 120); c.fillStyle = '#F4EEE1'; c.fillRect(76, 172, 136, 96);
+    c.fillStyle = '#B9AE98'; c.fillRect(96, 196, 96, 6); c.fillRect(104, 214, 80, 5); c.fillRect(110, 230, 68, 5);
+    ell(c, 182, 252, 11, 11, '#C9A24A');
+    c.fillStyle = '#5A4030'; c.fillRect(244, 190, 120, 92); c.fillStyle = '#F4EEE1'; c.fillRect(254, 200, 100, 72);
+    c.fillStyle = '#B9AE98'; c.fillRect(270, 220, 68, 5); c.fillRect(276, 236, 56, 5);
+    // shelf and books
+    c.fillStyle = '#6B4B36'; c.fillRect(52, 404, 290, 16);
+    const books = [[64, 22, 90, '#7D5A8C'], [88, 18, 76, '#3E7F7A'], [108, 26, 96, '#C58B3A'], [136, 16, 70, '#A64B3C'], [154, 24, 86, '#5B6E8F'], [180, 20, 94, '#D9CDB0'], [202, 18, 72, '#3E7F7A']];
+    books.forEach(([x, w, h, col]) => { c.fillStyle = col; c.fillRect(x, 404 - h, w, h); });
+    c.save(); c.translate(226, 404); c.rotate(0.32); c.fillStyle = '#B25E4A'; c.fillRect(0, -84, 20, 84); c.restore();
+    ell(c, 300, 384, 26, 20, '#E9E2D2');
+    // desk
+    poly(c, [86, 742, 720, 742, 720, 792, 62, 792], grad(c, 0, 742, 0, 792, [[0, '#A87650'], [1, '#7E5236']]));
+    c.fillStyle = grad(c, 0, 792, 0, H, [[0, '#704731'], [1, '#56362A']]); c.fillRect(62, 792, 658, H - 792);
+    c.strokeStyle = 'rgba(40,24,16,0.35)'; c.lineWidth = 3;
+    for (let x = 120; x < 720; x += 88) { c.beginPath(); c.moveTo(x, 800); c.bezierCurveTo(x + 10, 950, x - 8, 1100, x + 6, H); c.stroke(); }
+    c.fillStyle = '#4E2F23'; c.fillRect(110, 820, 220, 8);
+    // papers, pen cup, plant
+    poly(c, [150, 724, 262, 718, 276, 740, 160, 746], '#F2EDE2');
+    c.fillStyle = '#2F5F5B'; c.fillRect(304, 690, 34, 52); c.fillStyle = '#C9C2B4'; c.fillRect(312, 668, 4, 26); c.fillRect(324, 662, 4, 32);
+    poly(c, [626, 690, 704, 690, 694, 748, 636, 748], '#B9673F');
+    [[650, 640, 18, 54, -0.5, '#4F8B5A'], [668, 620, 16, 66, 0.1, '#3E7448'], [688, 640, 17, 56, 0.6, '#6FA56E'], [640, 664, 14, 40, -1.0, '#3E7448'], [700, 668, 14, 40, 1.0, '#4F8B5A']]
+      .forEach(([x, y, rx, ry, r, col]) => ell(c, x, y, rx, ry, col, r));
+  }
+
+  function drawDoctor(c) {
+    poly(c, [394, 528, 446, 528, 452, 570, 388, 570], '#C08866');
+    // squared shoulders, then the coat falls straight to the desk
+    c.beginPath(); c.moveTo(244, 742); c.bezierCurveTo(246, 652, 262, 600, 330, 576); c.lineTo(510, 576); c.bezierCurveTo(578, 600, 594, 652, 596, 742); c.closePath();
+    c.fillStyle = grad(c, 244, 0, 596, 0, [[0, '#D2CEC6'], [0.55, '#F7F5F0'], [1, '#FAF8F4']]); c.fill();
+    poly(c, [382, 572, 420, 660, 458, 572], '#3F8F8A');
+    poly(c, [364, 574, 416, 682, 394, 696, 348, 612], '#E1DDD4');
+    poly(c, [476, 574, 424, 682, 446, 696, 492, 612], '#ECE9E2');
+    poly(c, [372, 570, 392, 570, 384, 592], '#F4F1EB'); poly(c, [448, 570, 468, 570, 456, 592], '#F4F1EB');
+    // sleeves: a darker fold separates each arm from the coat front
+    c.fillStyle = '#DEDAD2';
+    c.beginPath(); c.moveTo(262, 640); c.bezierCurveTo(250, 670, 252, 700, 262, 720); c.lineTo(300, 720); c.bezierCurveTo(296, 690, 300, 660, 312, 632); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(578, 640); c.bezierCurveTo(590, 670, 588, 700, 578, 720); c.lineTo(540, 720); c.bezierCurveTo(544, 690, 540, 660, 528, 632); c.closePath(); c.fill();
+    poly(c, [350, 706, 490, 706, 504, 752, 336, 752], '#E8E2D4');
+    c.fillStyle = '#7A6A55'; c.fillRect(398, 700, 44, 12);
+    c.fillStyle = '#B9AE98'; c.fillRect(372, 722, 90, 4); c.fillRect(368, 734, 100, 4);
+    const coat = grad(c, 240, 0, 600, 0, [[0, '#D9D5CD'], [1, '#F8F6F1']]);
+    c.beginPath(); c.moveTo(262, 690); c.bezierCurveTo(248, 722, 262, 754, 302, 762); c.lineTo(392, 758); c.bezierCurveTo(398, 744, 388, 732, 374, 730); c.lineTo(318, 728); c.bezierCurveTo(300, 720, 294, 704, 292, 690); c.closePath(); c.fillStyle = coat; c.fill();
+    c.beginPath(); c.moveTo(578, 690); c.bezierCurveTo(592, 722, 578, 754, 538, 762); c.lineTo(448, 758); c.bezierCurveTo(442, 744, 452, 732, 466, 730); c.lineTo(522, 728); c.bezierCurveTo(540, 720, 546, 704, 548, 690); c.closePath(); c.fillStyle = coat; c.fill();
+    ell(c, 394, 748, 26, 15, '#C99572'); ell(c, 446, 748, 26, 15, '#C99572');
+  }
+  // drawn after the brushwork so they stay crisp, like the glasses
+  function detailDoctor(c) {
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    c.strokeStyle = 'rgba(120,112,100,0.55)'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(312, 632); c.bezierCurveTo(300, 660, 296, 690, 300, 720); c.stroke();
+    c.beginPath(); c.moveTo(528, 632); c.bezierCurveTo(540, 660, 544, 690, 540, 720); c.stroke();
+    c.strokeRect(500, 650, 50, 40);
+    c.fillStyle = '#2F6F6B'; c.fillRect(512, 634, 7, 24); c.fillStyle = '#C9A24A'; c.fillRect(526, 638, 6, 20);
+    // stethoscope: one loop round the neck, chest piece resting on the coat
+    c.strokeStyle = '#2E3134'; c.lineWidth = 6;
+    c.beginPath(); c.moveTo(390, 576); c.bezierCurveTo(376, 612, 388, 640, 420, 652); c.stroke();
+    c.beginPath(); c.moveTo(450, 576); c.bezierCurveTo(464, 612, 452, 640, 420, 652); c.stroke();
+    c.beginPath(); c.moveTo(420, 652); c.quadraticCurveTo(418, 664, 423, 672); c.stroke();
+    ell(c, 424, 682, 12, 12, '#2E3134'); ell(c, 424, 682, 8, 8, '#A7ADB2'); ell(c, 421, 679, 3, 3, '#E6E9EB');
+  }
+
+  function drawDoctorHead(c) {
+    ell(c, 362, 480, 11, 19, '#BC8463'); ell(c, 478, 480, 11, 19, '#BC8463');
+    const g = c.createRadialGradient(440, 440, 10, 420, 474, 80); g.addColorStop(0, '#E7BB98'); g.addColorStop(1, '#B67F5E');
+    ell(c, 420, 474, 58, 72, g);
+    c.beginPath(); c.moveTo(360, 474); c.bezierCurveTo(350, 396, 398, 366, 442, 374); c.bezierCurveTo(490, 384, 496, 432, 482, 474);
+    c.bezierCurveTo(476, 440, 462, 420, 438, 418); c.bezierCurveTo(408, 424, 380, 436, 370, 476); c.closePath(); c.fillStyle = '#2E2420'; c.fill();
+    ell(c, 446, 392, 30, 14, '#45362E', -0.2);
+  }
+  function detailDoctorHead(c) {
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    c.strokeStyle = '#2A2522'; c.lineWidth = 3.2;
+    c.beginPath(); c.roundRect(378, 460, 34, 24, 8); c.stroke(); c.beginPath(); c.roundRect(428, 460, 34, 24, 8); c.stroke();
+    c.beginPath(); c.moveTo(412, 470); c.quadraticCurveTo(420, 465, 428, 470); c.stroke();
+    ell(c, 396, 473, 4.2, 3.6, '#231C18'); ell(c, 445, 473, 4.2, 3.6, '#231C18');
+    c.strokeStyle = '#3A2B23'; c.lineWidth = 4;
+    c.beginPath(); c.moveTo(380, 452); c.quadraticCurveTo(395, 444, 410, 450); c.stroke();
+    c.beginPath(); c.moveTo(430, 450); c.quadraticCurveTo(445, 444, 460, 452); c.stroke();
+    c.strokeStyle = '#9C6448'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(423, 482); c.bezierCurveTo(428, 498, 424, 506, 414, 504); c.stroke();
+    c.strokeStyle = '#8E4E3E'; c.lineWidth = 3.6;
+    c.beginPath(); c.moveTo(404, 520); c.quadraticCurveTo(421, 528, 438, 520); c.stroke();
+  }
+
+  function drawPatient(c) {
+    backBody(c, ['#95668C', '#5A3A56']);
+    poly(c, [163, 928, 250, 928, 260, 992, 150, 992], '#B07A58');
+    c.strokeStyle = '#74496D'; c.lineWidth = 24; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(124, 1002); c.bezierCurveTo(170, 1018, 242, 1018, 288, 1002); c.stroke();
+    ell(c, 116, 884, 13, 23, '#B98260');
+    ell(c, 205, 860, 94, 110, '#2B221E');
+    ell(c, 238, 818, 40, 62, '#4B3B31', 0.25);
+    ell(c, 172, 808, 26, 50, '#3A2E27', -0.3);
+    ell(c, 205, 948, 48, 34, '#231B17');
+  }
+  const detailPatient = c => hairStrands(c, 'rgba(120,98,82,0.22)');
+
+  // the phone stands on a surface in a little stand, facing its owner; painted like the room,
+  // only its screen is drawn crisp on top (see propScreen). One rectangle per scene.
+  const PROPS = {
+    doctor: { x: 462, y: 624, w: 78, h: 140 },
+    class: { x: 448, y: 1036, w: 92, h: 166 },
+    work: { x: 470, y: 850, w: 84, h: 150 },
+    sofa: { x: 452, y: 850, w: 216, h: 128 },
+  };
+  const standing = R => ({ prop: R, land: { x: R.x + R.w / 2, y: R.y + R.h * 0.39 }, reveal: { x: R.x + R.w / 2, y: R.y + R.h / 2 } });
+  function drawPhoneProp(c, R) {
+    const { x, y, w, h } = R;
+    ell(c, x + w / 2 + 6, y + h + 12, 66, 9, 'rgba(40,24,16,0.5)');
+    poly(c, [x + 10, y + h + 12, x + w + 8, y + h + 12, x + w - 4, y + h - 50, x + 22, y + h - 50], '#2C2F32');
+    c.fillStyle = '#17191A'; rr(c, x, y, w, h, 13); c.fill();
+    c.fillStyle = '#25282A'; rr(c, x + 5, y + 6, w - 10, h - 12, 9); c.fill();
+    poly(c, [x - 8, y + h - 8, x + w + 8, y + h - 8, x + w + 14, y + h + 12, x - 14, y + h + 12], '#3A3D40');
+    c.fillStyle = '#4A4E52'; c.fillRect(x - 6, y + h - 8, w + 12, 6);
+  }
+
+  // ════════ scene 2 · in class ════════
+  function drawClassroom(c) {
+    c.fillStyle = grad(c, 0, 0, 0, 900, [[0, '#DCD5BF'], [1, '#C7BFA4']]); c.fillRect(0, 0, W, 900);
+    // chalkboard
+    c.fillStyle = '#7A5A3C'; c.fillRect(30, 146, 660, 440);
+    c.fillStyle = grad(c, 0, 160, 0, 572, [[0, '#35564A'], [1, '#2A4439']]); c.fillRect(44, 160, 632, 412);
+    c.fillStyle = '#8C6A48'; c.fillRect(36, 584, 648, 14);
+    ell(c, 120, 580, 14, 5, '#ECE8DE'); ell(c, 152, 581, 10, 4, '#E9C9C0');
+    // chalk: a cell with its nucleus and mitochondria, an arrow, and lines of notes
+    c.strokeStyle = 'rgba(232,238,228,0.9)'; c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = 6;
+    c.beginPath(); c.ellipse(572, 336, 92, 122, 0.15, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.ellipse(548, 296, 30, 26, 0, 0, Math.PI * 2); c.stroke();
+    ell(c, 548, 296, 10, 9, 'rgba(232,238,228,0.75)');
+    c.lineWidth = 5;
+    c.beginPath(); c.ellipse(606, 398, 32, 14, 0.5, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.ellipse(526, 404, 20, 10, -0.4, 0, Math.PI * 2); c.stroke();
+    c.lineWidth = 3;
+    c.beginPath(); c.moveTo(586, 392); c.bezierCurveTo(596, 380, 600, 410, 612, 398); c.bezierCurveTo(618, 392, 622, 408, 628, 402); c.stroke();
+    c.lineWidth = 5;
+    c.beginPath(); c.moveTo(656, 500); c.quadraticCurveTo(652, 450, 630, 420); c.stroke();
+    c.beginPath(); c.moveTo(628, 434); c.lineTo(630, 418); c.lineTo(644, 426); c.stroke();
+    [[80, 468, 240], [80, 506, 310], [80, 544, 200]].forEach(([x, y, w]) => { c.beginPath(); c.moveTo(x, y); for (let k = 0; k <= w; k += 16) c.lineTo(x + k, y + Math.sin(k * 0.31) * 4); c.stroke(); });
+    // floor
+    c.fillStyle = grad(c, 0, 840, 0, H, [[0, '#B8976E'], [1, '#8E6E4E']]); c.fillRect(0, 840, W, H - 840);
+    // teacher's desk with books and a mug
+    poly(c, [150, 728, 670, 728, 690, 748, 130, 748], '#A98258');
+    c.fillStyle = grad(c, 0, 748, 0, 850, [[0, '#86613F'], [1, '#6B4C31']]); c.fillRect(140, 748, 540, 102);
+    c.fillStyle = '#5E412A'; c.fillRect(150, 850, 16, 40); c.fillRect(654, 850, 16, 40);
+    c.fillStyle = '#3E7F7A'; c.fillRect(196, 708, 92, 20); c.fillStyle = '#C58B3A'; c.fillRect(204, 692, 80, 16); c.fillStyle = '#A64B3C'; c.fillRect(200, 678, 86, 14);
+    c.fillStyle = '#E9E2D2'; c.fillRect(600, 688, 34, 40); c.strokeStyle = '#E9E2D2'; c.lineWidth = 6; c.beginPath(); c.arc(638, 706, 10, -1.2, 1.2); c.stroke();
+    // two classmates a row ahead, then their desks
+    [[486, 912, '#2E2420', '#5B6E8F'], [646, 926, '#7A3F26', '#B25E4A']].forEach(([x, y, hair, top]) => {
+      ell(c, x, y + 92, 92, 56, top); ell(c, x, y, 40, 46, hair); ell(c, x + 10, y - 14, 18, 22, 'rgba(255,255,255,0.08)');
+    });
+    poly(c, [0, 1006, 720, 1006, 720, 1040, 0, 1040], '#C49A6A');
+    c.fillStyle = '#8E6A48'; c.fillRect(0, 1040, W, 26);
+    // his own desk, an open notebook on it
+    poly(c, [360, 1176, 720, 1176, 720, H, 340, H], '#C9A273');
+    poly(c, [566, 1198, 704, 1192, 712, 1272, 562, 1278], '#F4F1EA');
+    c.fillStyle = 'rgba(150,140,120,0.5)'; c.fillRect(636, 1194, 3, 82);
+  }
+
+  function drawLecturer(c) {
+    poly(c, [396, 528, 444, 528, 450, 572, 390, 572], '#D09A76');
+    // her raised arm points the chalk at the cell
+    c.strokeStyle = '#BC8835'; c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = 46;
+    c.beginPath(); c.moveTo(526, 616); c.lineTo(594, 552); c.lineTo(624, 474); c.stroke();
+    ell(c, 630, 452, 19, 24, '#DCA67F', 0.3);
+    c.save(); c.translate(642, 428); c.rotate(0.5); c.fillStyle = '#F2EFE6'; c.fillRect(-4, -16, 8, 24); c.restore();
+    // blazer
+    c.beginPath(); c.moveTo(262, 748); c.bezierCurveTo(264, 656, 280, 604, 340, 578); c.lineTo(500, 578); c.bezierCurveTo(552, 600, 572, 650, 576, 748); c.closePath();
+    c.fillStyle = grad(c, 262, 0, 576, 0, [[0, '#B8862F'], [0.55, '#D6A445'], [1, '#C99638']]); c.fill();
+    poly(c, [386, 576, 420, 650, 454, 576], '#EFE6D6');
+    poly(c, [366, 578, 414, 666, 396, 690, 350, 616], '#BF8C34'); poly(c, [474, 578, 426, 666, 444, 690, 490, 616], '#C8953A');
+    // the other hand rests on the desk
+    ell(c, 304, 722, 30, 14, '#DCA67F');
+  }
+  function detailLecturer(c) {
+    c.lineCap = 'round'; c.strokeStyle = '#C9A24A'; c.lineWidth = 2.4;
+    c.beginPath(); c.moveTo(394, 580); c.quadraticCurveTo(420, 628, 446, 580); c.stroke();
+    ell(c, 420, 622, 5, 5, '#C9A24A');
+    c.strokeStyle = 'rgba(110,80,30,0.45)'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(316, 640); c.bezierCurveTo(306, 670, 304, 700, 308, 730); c.stroke();
+  }
+  function drawLecturerHead(c) {
+    c.beginPath(); c.moveTo(356, 500); c.bezierCurveTo(340, 400, 392, 360, 424, 362); c.bezierCurveTo(470, 364, 500, 410, 486, 500); c.closePath(); c.fillStyle = '#3A2419'; c.fill();
+    frontHead(c, 420, 474, '#EEC09C', '#C99070');
+    c.beginPath(); c.moveTo(362, 470); c.bezierCurveTo(352, 404, 396, 372, 440, 378); c.bezierCurveTo(486, 386, 494, 430, 480, 466);
+    c.bezierCurveTo(468, 430, 440, 414, 410, 422); c.bezierCurveTo(388, 428, 372, 444, 368, 474); c.closePath(); c.fillStyle = '#4A2E22'; c.fill();
+    ell(c, 432, 360, 36, 26, '#3E261C', 0.15);
+  }
+  function detailLecturerHead(c) {
+    faceDetail(c, 420, 474, { lashes: true, brow: '#3A2419', browW: 3.2, lip: '#A04A46' });
+    ell(c, 362, 500, 4, 4, '#C9A24A'); ell(c, 478, 500, 4, 4, '#C9A24A');
+  }
+
+  function drawStudent(c) {
+    backBody(c, ['#6F9168', '#3F5A3C']);
+    poly(c, [163, 928, 250, 928, 258, 994, 152, 994], '#9A6A4C');
+    ell(c, 118, 884, 13, 22, '#A87454'); ell(c, 292, 884, 13, 22, '#A87454');
+    ell(c, 205, 852, 92, 100, '#241A15');
+    for (let k = 0; k <= 12; k++) {
+      const a = Math.PI * (1.08 + 0.84 * k / 12);
+      ell(c, 205 + 90 * Math.cos(a), 852 + 98 * Math.sin(a), 17, 16, k % 2 ? '#2E221B' : '#251B16');
+    }
+    [[182, 800], [232, 790], [206, 840], [252, 846], [160, 852]].forEach(([x, y]) => ell(c, x, y, 15, 14, '#33271F'));
+    // his hood rests on his back
+    ell(c, 205, 1004, 102, 34, '#5A7C55'); ell(c, 205, 998, 70, 17, '#3F5A3C');
+  }
+  function detailStudent(c) {
+    c.lineCap = 'round'; c.strokeStyle = 'rgba(40,60,36,0.45)'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(150, 1050); c.lineTo(156, 1180); c.stroke(); c.beginPath(); c.moveTo(262, 1050); c.lineTo(256, 1180); c.stroke();
+  }
+
+  // ════════ scene 3 · at work ════════
+  function drawOffice(c) {
+    c.fillStyle = grad(c, 0, 0, 0, 780, [[0, '#D9DEDC'], [1, '#C3CAC8']]); c.fillRect(0, 0, W, 780);
+    // window onto the city
+    c.fillStyle = '#EEF1EF'; c.fillRect(446, 80, 274, 540);
+    c.fillStyle = grad(c, 0, 96, 0, 600, [[0, '#B7D2E2'], [1, '#E8EEEE']]); c.fillRect(462, 96, 258, 508);
+    [[470, 330, 60, '#93A6B6'], [536, 250, 54, '#7F94A7'], [596, 380, 50, '#A8B7C3'], [652, 290, 68, '#8A9DAE']].forEach(([x, y, w, col]) => {
+      c.fillStyle = col; c.fillRect(x, y, w, 604 - y);
+      c.fillStyle = 'rgba(240,246,248,0.55)';
+      for (let yy = y + 18; yy < 588; yy += 26) for (let xx = x + 8; xx < x + w - 10; xx += 16) c.fillRect(xx, yy, 7, 12);
+    });
+    c.fillStyle = '#EEF1EF'; c.fillRect(580, 96, 12, 508);
+    // art on the wall
+    c.fillStyle = '#F4F1EA'; c.fillRect(60, 170, 200, 150);
+    ell(c, 120, 240, 40, 40, '#E0A458'); ell(c, 190, 262, 50, 34, '#4F8B8A'); poly(c, [80, 304, 240, 304, 200, 222], 'rgba(178,94,74,0.8)');
+    // tall plant in the corner
+    poly(c, [40, 690, 124, 690, 112, 770, 52, 770], '#D8D1C2');
+    [[60, 560, 34, 70, -0.5], [104, 520, 32, 80, 0.2], [70, 620, 30, 54, -0.9], [118, 600, 28, 60, 0.7], [86, 470, 26, 60, -0.1]]
+      .forEach(([x, y, rx, ry, r], i) => ell(c, x, y, rx, ry, i % 2 ? '#3E7448' : '#4F8B5A', r));
+    // the meeting table: far edge, then its top running towards us
+    c.fillStyle = '#9F7A52'; c.fillRect(0, 750, W, 14);
+    c.fillStyle = grad(c, 0, 764, 0, H, [[0, '#D3B087'], [1, '#B48D63']]); c.fillRect(0, 764, W, H - 764);
+    c.strokeStyle = 'rgba(120,86,52,0.25)'; c.lineWidth = 3;
+    for (let y = 830; y < H; y += 74) { c.beginPath(); c.moveTo(0, y); c.bezierCurveTo(240, y + 8, 480, y - 8, W, y + 4); c.stroke(); }
+    // a coffee mug
+    c.fillStyle = '#E8E2D6'; c.fillRect(196, 722, 44, 52); ell(c, 218, 722, 22, 6, '#5A3A28');
+    c.strokeStyle = '#E8E2D6'; c.lineWidth = 7; c.beginPath(); c.arc(244, 744, 12, -1.3, 1.3); c.stroke();
+    // her notebook and pen
+    poly(c, [520, 1176, 690, 1168, 700, 1268, 528, 1276], '#F4F1EA');
+    c.strokeStyle = 'rgba(140,150,170,0.6)'; c.lineWidth = 2;
+    for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(540, 1196 + k * 20); c.lineTo(680, 1190 + k * 20); c.stroke(); }
+    c.save(); c.translate(640, 1226); c.rotate(-0.6); c.fillStyle = '#2E3B55'; c.fillRect(-4, -50, 8, 100); c.restore();
+  }
+
+  function drawColleague(c) {
+    poly(c, [394, 528, 446, 528, 452, 572, 388, 572], '#B47A52');
+    c.beginPath(); c.moveTo(244, 760); c.bezierCurveTo(246, 660, 262, 602, 330, 578); c.lineTo(510, 578); c.bezierCurveTo(578, 602, 594, 660, 596, 760); c.closePath();
+    c.fillStyle = grad(c, 244, 0, 596, 0, [[0, '#7D9FC6'], [0.55, '#9DBCE0'], [1, '#8FB0D6']]); c.fill();
+    // open collar
+    poly(c, [392, 574, 420, 622, 448, 574], '#B47A52');
+    poly(c, [372, 570, 418, 604, 398, 628, 360, 590], '#B8D0EA'); poly(c, [468, 570, 422, 604, 442, 628, 480, 590], '#B8D0EA');
+    // forearms on the table, hands together
+    c.fillStyle = '#86A7CE';
+    c.beginPath(); c.moveTo(262, 690); c.bezierCurveTo(250, 730, 270, 772, 320, 778); c.lineTo(396, 774); c.bezierCurveTo(400, 758, 390, 748, 376, 746); c.lineTo(318, 744); c.bezierCurveTo(300, 736, 294, 716, 292, 690); c.closePath(); c.fill();
+    ell(c, 404, 768, 26, 15, '#C08A62'); ell(c, 440, 766, 24, 14, '#B47A52');
+    // his laptop lid, back towards us
+    poly(c, [480, 636, 640, 636, 648, 766, 472, 766], '#B9BEC2');
+    poly(c, [472, 766, 648, 766, 660, 778, 460, 778], '#9CA2A7');
+    ell(c, 560, 700, 10, 10, '#D8DCDF');
+  }
+  function detailColleague(c) {
+    c.fillStyle = 'rgba(70,100,140,0.5)'; c.fillRect(418, 626, 3, 112);
+    [648, 680, 712].forEach(y => ell(c, 425, y, 2.6, 2.6, 'rgba(240,244,250,0.85)'));
+  }
+  function drawColleagueHead(c) {
+    frontHead(c, 420, 474, '#D49A70', '#A86F4A');
+    c.beginPath(); c.moveTo(362, 462); c.bezierCurveTo(356, 400, 396, 378, 430, 380); c.bezierCurveTo(474, 382, 490, 414, 480, 462);
+    c.bezierCurveTo(474, 432, 458, 420, 432, 418); c.bezierCurveTo(404, 418, 378, 430, 368, 466); c.closePath(); c.fillStyle = '#1F1915'; c.fill();
+    // beard along the jaw, and a moustache
+    c.beginPath(); c.moveTo(364, 484); c.bezierCurveTo(368, 566, 472, 566, 476, 484); c.bezierCurveTo(470, 514, 452, 532, 420, 534); c.bezierCurveTo(388, 532, 370, 514, 364, 484); c.closePath(); c.fillStyle = '#2A211C'; c.fill();
+    ell(c, 421, 508, 22, 7, '#2A211C');
+  }
+  const detailColleagueHead = c => faceDetail(c, 420, 474, { brow: '#1F1915', browW: 4.6, lip: '#B0645A' });
+
+  function drawWorker(c) {
+    backBody(c, ['#3A4A6A', '#222C42']);
+    // headscarf, draped over the shoulders
+    c.beginPath(); c.moveTo(112, 880); c.bezierCurveTo(96, 950, 92, 1000, 104, 1036); c.bezierCurveTo(170, 1052, 250, 1052, 312, 1036); c.bezierCurveTo(320, 1000, 316, 950, 298, 880); c.closePath();
+    c.fillStyle = '#9C4530'; c.fill();
+    ell(c, 205, 858, 98, 112, '#B4553C');
+    ell(c, 236, 816, 42, 66, '#C4664B', 0.25);
+  }
+  function detailWorker(c) {
+    c.lineCap = 'round'; c.strokeStyle = 'rgba(90,30,20,0.32)'; c.lineWidth = 2.6;
+    [[168, 790, 188, 890, 176, 980], [222, 776, 244, 880, 236, 990], [132, 900, 124, 960, 130, 1020], [282, 900, 290, 960, 284, 1024]]
+      .forEach(([a, b, cx, cy, d, e]) => { c.beginPath(); c.moveTo(a, b); c.quadraticCurveTo(cx, cy, d, e); c.stroke(); });
+  }
+
+  // ════════ scene 4 · on the sofa ════════
+  function drawLiving(c) {
+    c.fillStyle = grad(c, 0, 0, 0, 820, [[0, '#C7907C'], [1, '#B07B68']]); c.fillRect(0, 0, W, 820);
+    c.fillStyle = grad(c, 0, 800, 0, H, [[0, '#6E4C3A'], [1, '#4E3428']]); c.fillRect(0, 800, W, H - 800);
+    // night window and curtains
+    c.fillStyle = grad(c, 0, 120, 0, 560, [[0, '#24324F'], [1, '#3F5277']]); c.fillRect(560, 120, 160, 440);
+    ell(c, 646, 206, 26, 26, '#F2E9C9');
+    [[600, 300], [680, 340], [620, 420], [700, 250]].forEach(([x, y]) => ell(c, x, y, 3, 3, '#E9E4D0'));
+    c.fillStyle = '#7A4A5C'; c.fillRect(536, 100, 44, 520); c.fillStyle = '#6A3E4E'; c.fillRect(690, 100, 30, 520);
+    // floor lamp, glowing (a thick pole, so the brushwork keeps it whole)
+    ell(c, 74, 300, 120, 100, 'rgba(255,214,150,0.28)');
+    c.fillStyle = '#3A2C24'; c.fillRect(66, 300, 18, 500); poly(c, [40, 808, 110, 808, 102, 794, 48, 794], '#3A2C24');
+    poly(c, [30, 230, 120, 230, 136, 322, 14, 322], '#F2D49A');
+    // rug, TV cabinet, a plant on it
+    ell(c, 410, 950, 360, 80, '#8E5A48');
+    c.fillStyle = '#4E3426'; c.fillRect(362, 1000, 12, 72); c.fillRect(686, 1000, 12, 72);
+    poly(c, [362, 968, 698, 968, 718, 992, 342, 992], '#C49464');
+    c.fillStyle = '#8A5E3C'; c.fillRect(344, 992, 372, 16);
+    ell(c, 396, 968, 28, 7, '#D9CFC0');
+    poly(c, [383, 926, 409, 926, 405, 966, 387, 966], 'rgba(236,226,206,0.9)');
+    poly(c, [385, 938, 407, 938, 404, 964, 388, 964], '#B4542A');
+    c.fillStyle = '#6E4A34'; c.fillRect(170, 700, 480, 96); c.fillStyle = '#5A3C2A'; c.fillRect(170, 790, 480, 8);
+    c.fillStyle = '#4E3426'; c.fillRect(186, 798, 14, 30); c.fillRect(620, 798, 14, 30);
+    c.strokeStyle = 'rgba(40,24,16,0.4)'; c.lineWidth = 3; c.strokeRect(186, 716, 220, 64); c.strokeRect(414, 716, 220, 64);
+    poly(c, [594, 650, 640, 650, 634, 700, 600, 700], '#D8D1C2');
+    [[604, 616, 12, 36, -0.5, '#4F8B5A'], [618, 600, 11, 44, 0.1, '#3E7448'], [632, 616, 12, 36, 0.6, '#6FA56E']].forEach(([x, y, rx, ry, r, col]) => ell(c, x, y, rx, ry, col, r));
+    // framed pictures above the sideboard
+    c.fillStyle = '#5A4030'; c.fillRect(214, 420, 186, 140); c.fillStyle = '#EADFC8'; c.fillRect(226, 432, 162, 116);
+    poly(c, [226, 548, 286, 486, 330, 520, 388, 470, 388, 548], '#6E8A6A'); ell(c, 340, 470, 16, 16, '#E0A458');
+    c.fillStyle = '#5A4030'; c.fillRect(430, 452, 120, 156); c.fillStyle = '#E6D6C8'; c.fillRect(442, 464, 96, 132);
+    poly(c, [474, 590, 506, 590, 500, 548, 480, 548], '#4F7FA0');
+    ell(c, 478, 528, 14, 14, '#C9584A'); ell(c, 502, 520, 15, 15, '#E3A13E'); ell(c, 492, 540, 12, 12, '#B04A6A');
+    c.fillStyle = '#6B4B36'; c.fillRect(214, 656, 336, 12);
+    [[230, 18, 56, '#7D5A8C'], [250, 14, 48, '#3E7F7A'], [266, 20, 60, '#C58B3A'], [290, 16, 44, '#A64B3C']].forEach(([x, w, h, col]) => { c.fillStyle = col; c.fillRect(x, 656 - h, w, h); });
+  }
+  function drawShow(c) {
+    c.fillStyle = grad(c, 0, 426, 0, 670, [[0, '#F0A56A'], [0.6, '#E07A6A'], [1, '#7A4E7A']]); c.fillRect(206, 426, 428, 244);
+    ell(c, 296, 590, 62, 62, '#F7D27A');
+    poly(c, [206, 612, 300, 566, 380, 604, 470, 554, 634, 622, 634, 670, 206, 670], '#5A3E66');
+    // loose hair behind her, falling past the shoulders, and her neck
+    ell(c, 420, 500, 66, 58, '#9C3B22');
+    c.fillStyle = '#9C3B22';
+    c.beginPath(); c.moveTo(366, 470); c.bezierCurveTo(338, 520, 332, 600, 326, 670); c.lineTo(384, 670); c.bezierCurveTo(378, 610, 372, 560, 384, 500); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(474, 470); c.bezierCurveTo(502, 520, 508, 600, 514, 670); c.lineTo(456, 670); c.bezierCurveTo(462, 610, 468, 560, 456, 500); c.closePath(); c.fill();
+    poly(c, [402, 594, 438, 594, 442, 630, 398, 630], '#E2B394');
+    c.beginPath(); c.moveTo(318, 670); c.bezierCurveTo(328, 632, 370, 618, 420, 616); c.bezierCurveTo(470, 618, 512, 632, 522, 670); c.closePath(); c.fillStyle = '#2F6A5B'; c.fill();
+  }
+  function drawShowHead(c) {
+    frontHead(c, 420, 540, '#F1C9A8', '#CF9C7C');
+    c.beginPath(); c.moveTo(362, 530); c.bezierCurveTo(356, 470, 400, 448, 430, 452); c.bezierCurveTo(476, 456, 490, 490, 480, 530);
+    c.bezierCurveTo(466, 496, 430, 484, 400, 500); c.bezierCurveTo(384, 508, 372, 518, 362, 530); c.closePath(); c.fillStyle = '#B4482A'; c.fill();
+  }
+  const detailShowHead = c => faceDetail(c, 420, 540, { lashes: true, brow: '#7A2E1A', browW: 3.2, lip: '#B0464A' });
+
+  function drawViewer(c) {
+    backBody(c, ['#C4963F', '#8E6A2C']);
+    poly(c, [163, 928, 250, 928, 258, 994, 152, 994], '#B98868');
+    c.strokeStyle = '#7A5A22'; c.lineWidth = 22; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(126, 1004); c.bezierCurveTo(170, 1020, 242, 1020, 286, 1004); c.stroke();
+    ell(c, 116, 878, 13, 23, '#C08E6C'); ell(c, 294, 878, 13, 23, '#C08E6C');
+    ell(c, 205, 850, 92, 100, '#8D8883');
+    ell(c, 236, 808, 40, 58, '#A9A49E', 0.25);
+    ell(c, 205, 940, 56, 16, '#7E7974');
+    // the back of the sofa, in front of him
+    c.beginPath(); c.moveTo(-20, H); c.lineTo(-20, 1120); c.bezierCurveTo(-20, 1086, 10, 1072, 60, 1072); c.lineTo(660, 1072); c.bezierCurveTo(710, 1072, 740, 1086, 740, 1120); c.lineTo(740, H); c.closePath();
+    c.fillStyle = grad(c, 0, 1072, 0, H, [[0, '#3C7C7B'], [1, '#24504F']]); c.fill();
+  }
+  function detailViewer(c) {
+    hairStrands(c, 'rgba(70,66,62,0.3)');
+    c.strokeStyle = 'rgba(16,44,44,0.45)'; c.lineWidth = 4; c.beginPath(); c.moveTo(360, 1086); c.lineTo(360, H); c.stroke();
+  }
+
+  // ════════ the four scenes ════════
+  const SCENES = [
+    { title: 'At the doctor', fa: 'در مطب دکتر',
+      parts: [['room', drawClinic, null, 11], ['body', drawDoctor, detailDoctor, 23], ['head', drawDoctorHead, detailDoctorHead, 37], ['prop', c => drawPhoneProp(c, PROPS.doctor), null, 71], ['me', drawPatient, detailPatient, 51]],
+      head: { px: 420, py: 545, mx: 421, my: 522 }, bounce: { x: 610, y: 736 }, 
+      ...standing(PROPS.doctor),
+      en: { x: 130, y: 230, tip: [404, 420], lines: ['One tablet, twice a day,', 'after meals.'] },
+      label: 'ترجمه زنده', screen: ['یک قرص،', 'روزی دو بار،', 'بعد از غذا.'],
+      side: { lines: ['یک قرص،', 'روزی دو بار،', 'بعد از غذا.'], at: { tail: 'top', x0: 430, y0: 830, tip: [500, 794] } } },
+    { title: 'In class', fa: 'سر کلاس',
+      parts: [['room', drawClassroom, null, 13], ['body', drawLecturer, detailLecturer, 29], ['head', drawLecturerHead, detailLecturerHead, 41], ['prop', c => drawPhoneProp(c, PROPS.class), null, 73], ['me', drawStudent, detailStudent, 57]],
+      head: { px: 420, py: 545, mx: 421, my: 522 }, bounce: { x: 500, y: 722 }, ...standing(PROPS.class),
+      // 线粒体是细胞的发电站，为细胞提供能量。 = Mitochondria are the cell's power station; they supply the cell with energy.
+      en: { x: 70, y: 214, tip: [400, 428], font: '400 34px "ZCOOL KuaiLe"', lh: 48, lines: ['线粒体是细胞的发电站，', '为细胞提供能量。'] },
+      label: 'ترجمه زنده', screen: ['میتوکندری،', 'نیروگاه سلول', 'است'],
+      side: { lines: ['میتوکندری،', 'نیروگاه سلول است', 'و انرژی‌اش را تأمین می‌کند.'], maxW: 256, at: { tail: 'bottom', x0: 400, tip: [494, 1028] } } },
+    { title: 'At work', fa: 'سر کار',
+      parts: [['room', drawOffice, null, 17], ['body', drawColleague, detailColleague, 31], ['head', drawColleagueHead, detailColleagueHead, 43], ['prop', c => drawPhoneProp(c, PROPS.work), null, 77], ['me', drawWorker, detailWorker, 59]],
+      head: { px: 420, py: 545, mx: 421, my: 524 }, bounce: { x: 640, y: 800 }, ...standing(PROPS.work),
+      // ¡Bienvenida al equipo! ¿Un café después? = Welcome to the team! A coffee afterwards? (bienvenida: said to a woman)
+      en: { x: 130, y: 230, tip: [404, 420], lines: ['¡Bienvenida al equipo!', '¿Un café después?'] },
+      label: 'گفتگو', screen: ['به تیم', 'خوش اومدی!', 'یه قهوه بعدش؟'],
+      side: { lines: ['به تیم خوش اومدی!', 'بعدش یه قهوه بخوریم؟'], at: { tail: 'top', x0: 430, y0: 1032, tip: [512, 1014] } } },
+    { title: 'Video translation', fa: 'ترجمه ویدیو',
+      parts: [['room', drawLiving, null, 19], ['body', drawShow, null, 33], ['head', drawShowHead, detailShowHead, 47], ['prop', c => drawPhoneProp(c, PROPS.sofa), null, 79], ['me', drawViewer, detailViewer, 61]],
+      // the show is painted at its own size (body + head layers), then played inside the phone's screen
+      video: [206, 426, 428, 244],
+      head: { px: 420, py: 612, mx: 421, my: 590 }, bounce: { x: 560, y: 698 }, ...standing(PROPS.sofa),
+      en: { x: 300, y: 690, tip: [540, 846], lines: ["I've waited my whole", 'life for this moment!'], dub: ['یه عمر منتظر', 'این لحظه بودم!'] },
+      label: 'دوبله زنده', screen: ['یه عمر', 'منتظر این', 'لحظه بودم!'] },
+  ];
+
+  SCENES.forEach((S, k) => { S.cam = LAYOUT.cams[k]; });
+
+  // ── the painter: flat drawing → brushwork ──
+  function paint(src, seed, onProgress) {
+    return new Promise(resolve => {
+      const w = src.width, h = src.height;
+      const data = src.getContext('2d').getImageData(0, 0, w, h).data;
+      const lum = new Float32Array(w * h);
+      for (let i = 0, j = 0; i < w * h; i++, j += 4) lum[i] = data[j] * 0.3 + data[j + 1] * 0.59 + data[j + 2] * 0.11;
+      const out = mk(w, h), o = out.getContext('2d');
+      const small = mk(Math.ceil(w / 6), Math.ceil(h / 6)); small.getContext('2d').drawImage(src, 0, 0, small.width, small.height);
+      o.drawImage(small, 0, 0, w, h); o.globalAlpha = 0.5; o.drawImage(src, 0, 0); o.globalAlpha = 1;
+      const rnd = rng(seed);
+      const passes = [{ s: 15, l: [16, 32], t: [7, 12] }, { s: 8, l: [9, 18], t: [3.5, 6] }, { s: 4.5, l: [4, 10], t: [1.6, 2.8], edge: true }];
+      let p = 0, y = 0;
+      function step() {
+        const t0 = performance.now();
+        while (performance.now() - t0 < 10) {
+          const P = passes[p];
+          for (let x = 0; x < w; x += P.s) {
+            const px = (x + (rnd() - 0.5) * P.s) | 0, py = (y + (rnd() - 0.5) * P.s) | 0;
+            if (px < 1 || py < 1 || px >= w - 1 || py >= h - 1) continue;
+            const i = py * w + px, a = data[i * 4 + 3];
+            if (a < 140) continue;
+            const gx = lum[i + 1] - lum[i - 1], gy = lum[i + w] - lum[i - w], mag = Math.hypot(gx, gy);
+            if (P.edge && mag < 10 && rnd() > 0.2) continue;
+            const ang = (mag > 6 ? Math.atan2(gy, gx) + Math.PI / 2 : flow(px, py)) + (rnd() - 0.5) * 0.35;
+            const v = (rnd() - 0.5) * 18;
+            o.fillStyle = `rgba(${clamp(data[i * 4] + v + (rnd() - 0.5) * 8)},${clamp(data[i * 4 + 1] + v + (rnd() - 0.5) * 8)},${clamp(data[i * 4 + 2] + v + (rnd() - 0.5) * 8)},${0.72 + rnd() * 0.22})`;
+            const L = P.l[0] + rnd() * (P.l[1] - P.l[0]), T = P.t[0] + rnd() * (P.t[1] - P.t[0]);
+            const cs = Math.cos(ang), sn = Math.sin(ang);
+            o.setTransform(cs, sn, -sn, cs, px, py);
+            o.beginPath(); o.ellipse(0, 0, L / 2, T / 2, 0, 0, Math.PI * 2); o.fill();
+          }
+          o.setTransform(1, 0, 0, 1, 0, 0);
+          y += P.s;
+          if (y >= h) { y = 0; p++; if (p >= passes.length) return finish(); }
+        }
+        onProgress((p + y / h) / passes.length);
+        requestAnimationFrame(step);
+      }
+      function finish() {
+        const m = mk(Math.ceil(w / 3), Math.ceil(h / 3)); m.getContext('2d').drawImage(src, 0, 0, m.width, m.height);
+        o.globalCompositeOperation = 'destination-in'; o.drawImage(m, 0, 0, w, h); o.globalCompositeOperation = 'source-over';
+        resolve(out);
+      }
+      step();
+    });
+  }
+
+  // charcoal: luminance mapped onto warm paper
+  function charcoal(c) {
+    const out = mk(c.width, c.height), o = out.getContext('2d');
+    o.drawImage(c, 0, 0);
+    const im = o.getImageData(0, 0, c.width, c.height), d = im.data;
+    for (let i = 0; i < d.length; i += 4) {
+      let t = clamp01(((d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255 - 0.07) / 0.84);
+      t = 0.82 * t * t * (3 - 2 * t) + 0.18 * t;
+      d[i] = 40 + 196 * t; d[i + 1] = 36 + 194 * t; d[i + 2] = 33 + 186 * t;
+    }
+    o.putImageData(im, 0, 0);
+    return out;
+  }
+
+  function grain() {
+    const g = mk(360, 640), o = g.getContext('2d'), im = o.createImageData(360, 640), r = rng(9);
+    for (let i = 0; i < im.data.length; i += 4) { const v = 120 + r() * 135; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+    o.putImageData(im, 0, 0); return g;
+  }
+
+  // ── animation ──
+  let paper = null, logo = null, ready = false, playing = !reduce, clock = 0, last = 0, shown = -1;
+  const world = mk(W, H), wctx = world.getContext('2d');
+  const colour = mk(W, H), cctx = colour.getContext('2d');
+  const phoneFlat = mk(300, 540), pf = phoneFlat.getContext('2d');
+  const tilt = t => t > 6.2 && t < 7.2 ? Math.sin((t - 6.2) * 6.3) * 0.025 : 0;
+  function withMe(c, t, fn) { c.save(); c.translate(205, 1000); c.rotate(tilt(t)); c.translate(-205, -1000); fn(); c.restore(); }
+
+  function logoPath(S, t) {
+    if (t < 2.5) return null;
+    const B = S.bounce, LD = S.land, qb = (a, c1, b, u) => (1 - u) * (1 - u) * a + 2 * (1 - u) * u * c1 + u * u * b;
+    if (t < 3.15) { const u = ease(seg(t, 2.5, 3.15)); return { x: qb(790, 700, B.x, u), y: qb(150, 260, B.y, u), sx: 1, sy: 1, rot: -0.6 + u * 0.6, s: 1 }; }
+    if (t < 3.32) { const u = seg(t, 3.15, 3.32), k = Math.sin(u * Math.PI); return { x: B.x, y: B.y + k * 6, sx: 1 + 0.32 * k, sy: 1 - 0.3 * k, rot: 0, s: 1 }; }
+    if (t < 3.9) { const u = ease(seg(t, 3.32, 3.9)); return { x: qb(B.x, (B.x + LD.x) / 2, LD.x, u), y: qb(B.y, Math.min(B.y, LD.y) - 170, LD.y, u), sx: 1, sy: 1, rot: -u * 0.5, s: 1 - 0.4 * u }; }
+    if (t < 4.18) { const u = easeOut(seg(t, 3.9, 4.18)); return { x: LD.x, y: LD.y, sx: 1, sy: 1, rot: -0.5 - u * 1.2, s: Math.min(0.6, S.prop.w / 180) * (1 - u), fade: 1 - u }; }
+    return null;
+  }
+
+  function drawSpeaker(S, c, set, t) {
+    c.drawImage(set.body, 0, 0);
+    // in a dubbed video she keeps talking, now in Farsi
+    const Hd = S.head, talk = (t > 0.6 && t < 2.6) || (S.video && t > 4.8 && t < 6.4), nod = t > 6.0 && t < 7.4 ? Math.sin((t - 6.0) * 6) * 0.03 : 0;
+    c.save(); c.translate(Hd.px, Hd.py); c.rotate(Math.sin(t * 1.3) * 0.012 + nod); c.translate(-Hd.px, -Hd.py);
+    c.drawImage(set.head, 0, 0);
+    if (talk && Math.sin(t * 22) > -0.2) ell(c, Hd.mx, Hd.my, 11, 5 + 3 * Math.abs(Math.sin(t * 11)), set === S.gray ? '#3A3430' : '#6E3A30');
+    c.restore();
+  }
+
+  function drawWorld(S, c, set, t) {
+    c.drawImage(set.room, 0, 0);
+    if (!S.video) drawSpeaker(S, c, set, t);
+    c.drawImage(set.prop, 0, 0);
+    if (S.video) videoScreen(S, c, set, t, seg(t, 4.05, 4.5));
+    else propScreen(S, c, t, seg(t, 4.05, 4.5));
+    withMe(c, t, () => c.drawImage(set.me, 0, 0));
+  }
+
+  // the show playing on the phone: the painted scene scaled into its screen, with a player bar;
+  // once Zaboonak is in, a "Farsi dub" badge appears on the video
+  function videoScreen(S, c, set, t, glow) {
+    const R = S.prop, x = R.x + 5, y = R.y + 6, w = R.w - 10, h = R.h - 12, [vx, vy, vw, vh] = S.video;
+    c.save(); rr(c, x, y, w, h, 9); c.clip();
+    c.save(); c.translate(x, y); c.scale(w / vw, h / vh); c.translate(-vx, -vy); drawSpeaker(S, c, set, t); c.restore();
+    c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(x + 10, y + h - 9, w - 20, 3);
+    c.fillStyle = glow > 0 ? '#F8B010' : 'rgba(255,255,255,0.85)'; c.fillRect(x + 10, y + h - 9, (w - 20) * (0.32 + 0.3 * t / LOOP), 3);
+    if (glow > 0) {
+      c.globalAlpha = glow;
+      c.fillStyle = 'rgba(16,59,60,0.92)'; rr(c, x + w - 100, y + 7, 92, 24, 12); c.fill();
+      if (logo) c.drawImage(logo, x + w - 96, y + 10, 18, 18);
+      c.fillStyle = '#F1F8F6'; c.font = '700 12px Vazirmatn'; c.direction = 'rtl'; c.textAlign = 'right';
+      c.fillText('دوبله فارسی', x + w - 14, y + 24); c.direction = 'ltr';
+      c.globalAlpha = 1;
+    }
+    c.fillStyle = 'rgba(255,255,255,0.07)'; c.beginPath(); c.moveTo(x, y + h * 0.5); c.lineTo(x + w * 0.4, y); c.lineTo(x + w * 0.55, y); c.lineTo(x, y + h * 0.75); c.closePath(); c.fill();
+    c.restore();
+  }
+
+  function renderFlat(S, t, glow) {
+    const p = pf;
+    p.setTransform(2, 0, 0, 2, 150, 270); p.clearRect(-75, -135, 150, 270);
+    p.fillStyle = '#17191A'; rr(p, -75, -135, 150, 270, 24); p.fill();
+    p.fillStyle = '#25282A'; rr(p, -67, -127, 134, 254, 17); p.fill();
+    if (glow > 0) {
+      p.globalAlpha = glow;
+      const g = p.createLinearGradient(0, -127, 0, 127); g.addColorStop(0, '#103B3C'); g.addColorStop(1, '#0B2627');
+      p.fillStyle = g; rr(p, -67, -127, 134, 254, 17); p.fill();
+      if (logo) p.drawImage(logo, -26, -116, 52, 52);
+      p.fillStyle = '#5FD9D3'; p.font = '700 14px Vazirmatn'; p.textAlign = 'center'; p.direction = 'rtl';
+      p.fillText(S.label, 0, -46);
+      S.screen.forEach((s, k) => {
+        const a = seg(t, 4.8 + k * 0.4, 5.2 + k * 0.4); if (a <= 0) return;
+        let fs = 22; p.font = `700 ${fs}px Vazirmatn`;
+        while (fs > 14 && p.measureText(s).width > 118) { fs--; p.font = `700 ${fs}px Vazirmatn`; }
+        p.globalAlpha = glow * a; p.fillStyle = '#F1F8F6'; p.fillText(s, 0, -12 + k * 32 + (1 - a) * 8);
+      });
+      p.globalAlpha = glow * seg(t, 5.9, 6.3);
+      p.fillStyle = '#F8B010'; rr(p, -30, 70, 60, 6, 3); p.fill();
+      p.globalAlpha = 1; p.direction = 'ltr';
+    }
+    p.fillStyle = 'rgba(255,255,255,0.07)'; p.beginPath(); p.moveTo(-67, -40); p.lineTo(20, -127); p.lineTo(67, -127); p.lineTo(-67, 20); p.closePath(); p.fill();
+    p.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  // the standing phone's screen: crisp and glowing on the painted body, only once Zaboonak is in it
+  function propScreen(S, c, t, glow) {
+    if (glow <= 0) return;
+    renderFlat(S, t, glow);
+    const { x, y, w, h } = S.prop;
+    c.save(); rr(c, x + 5, y + 6, w - 10, h - 12, 9); c.clip();
+    c.drawImage(phoneFlat, 16, 16, 268, 508, x + 5, y + 6, w - 10, h - 12);
+    c.restore();
+  }
+
+  // a rounded speech bubble with its tail on the top, bottom or left side
+  function bubblePath(c, x0, y0, x1, y1, r, tail) {
+    c.beginPath(); c.moveTo(x0 + r, y0);
+    if (tail.side === 'top') { c.lineTo(tail.a, y0); c.lineTo(tail.tip[0], tail.tip[1]); c.lineTo(tail.b, y0); }
+    c.arcTo(x1, y0, x1, y1, r);
+    c.arcTo(x1, y1, x0, y1, r);
+    if (tail.side === 'top') { /* drawn at the start, see below */ }
+    if (tail.side === 'bottom') { c.lineTo(tail.b, y1); c.lineTo(tail.tip[0], tail.tip[1]); c.lineTo(tail.a, y1); }
+    c.arcTo(x0, y1, x0, y0, r);
+    if (tail.side === 'left') { c.lineTo(x0, tail.b); c.lineTo(tail.tip[0], tail.tip[1]); c.lineTo(x0, tail.a); }
+    c.arcTo(x0, y0, x1, y0, r);
+    c.closePath();
+  }
+  function paperBubble(c) { c.fillStyle = '#F6F1E6'; c.strokeStyle = CHAR; c.lineWidth = 3.4; c.lineJoin = 'round'; c.fill(); c.stroke(); }
+
+  // what the speaker says, typed out; on the sofa the same bubble turns into Farsi (the dub)
+  function enBubble(c, t, S) {
+    // if the camera's move down to the phone would cut the bubble off, it fades out as the camera moves
+    const leaves = S.en.y < S.cam[1] + LAYOUT.top;
+    const B = S.en, a = seg(t, 0.35, 0.7) * (1 - seg(t, 8.6, 9.2)) * (leaves ? 1 - seg(t, 3.0, 3.6) : 1); if (a <= 0) return;
+    const font = B.font || '700 32px Caveat', lh = B.lh || 44, pad = 24;
+    c.save(); c.globalAlpha = a;
+    c.font = font; let w = Math.max(...B.lines.map(s => c.measureText(s).width));
+    if (B.dub) { c.font = '700 28px Vazirmatn'; w = Math.max(w, ...B.dub.map(s => c.measureText(s).width)); }
+    const x0 = B.x, y0 = B.y, x1 = x0 + w + pad * 2, y1 = y0 + B.lines.length * lh + 28, tx = B.tip[0];
+    const ta = Math.min(Math.max(tx - 34, x0 + 30), x1 - 62);
+    bubblePath(c, x0, y0, x1, y1, 26, { side: 'bottom', a: ta, b: ta + 32, tip: B.tip }); paperBubble(c);
+    const dub = B.dub ? seg(t, 4.7, 5.2) : 0;
+    const total = B.lines.join('').length, n = Math.floor(seg(t, 0.6, 2.4) * total);
+    c.font = font; c.textAlign = 'left'; c.fillStyle = CHAR; c.globalAlpha = a * (1 - dub);
+    let used = 0;
+    B.lines.forEach((s, i) => { c.fillText(s.slice(0, Math.max(0, n - used)), x0 + pad, y0 + 46 + i * lh); used += s.length; });
+    if (dub > 0) {
+      c.globalAlpha = a * dub; c.font = '700 28px Vazirmatn'; c.direction = 'rtl'; c.textAlign = 'right';
+      B.dub.forEach((s, i) => c.fillText(s, x1 - pad, y0 + 48 + i * lh));
+    }
+    c.restore(); c.direction = 'ltr';
+  }
+
+  // the translation next to the phone
+  function sideBubble(c, t, S) {
+    const F = S.side; if (!F) return;
+    const a = seg(t, 4.55, 4.9) * (1 - seg(t, 8.6, 9.2)); if (a <= 0) return;
+    const s = 0.86 + 0.14 * easeOut(seg(t, 4.55, 4.9)), pad = 22, lh = 44;
+    let fs = 28; c.font = `700 ${fs}px Vazirmatn`;
+    while (fs > 20 && Math.max(...F.lines.map(l => c.measureText(l).width)) > (F.maxW || 192)) { fs--; c.font = `700 ${fs}px Vazirmatn`; }
+    let w = Math.max(...F.lines.map(l => c.measureText(l).width));
+    let hgt = F.lines.length * lh + 20;
+    const P = F.at, x0 = P.x0, x1 = x0 + w + pad * 2, y0 = P.tail === 'bottom' ? P.tip[1] - 24 - hgt : P.y0, y1 = y0 + hgt;
+    const [ox, oy] = P.tip;
+    c.save(); c.globalAlpha = a; c.translate(ox, oy); c.scale(s, s); c.translate(-ox, -oy);
+    bubblePath(c, x0, y0, x1, y1, 26, P.tail === 'bottom' ? { side: 'bottom', a: ox - 4, b: ox + 28, tip: P.tip } : { side: 'top', a: ox - 20, b: ox + 12, tip: P.tip }); paperBubble(c);
+    c.direction = 'rtl'; c.textAlign = 'right'; c.fillStyle = CHAR; c.font = `700 ${fs}px Vazirmatn`;
+    F.lines.forEach((l, i) => {
+      const k = seg(t, 4.8 + i * 0.3, 5.15 + i * 0.3); if (k <= 0) return;
+      c.globalAlpha = a * k; c.fillText(l, x1 - pad, y0 + 44 + i * lh + (1 - k) * 6);
+    });
+    c.restore(); c.direction = 'ltr';
+  }
+
+  function marks(c, t) {
+    const q = seg(t, 0.9, 1.3) * (1 - seg(t, 4.0, 4.5));
+    if (q > 0) {
+      c.save(); c.globalAlpha = q; c.fillStyle = CHAR; c.font = '700 84px Caveat'; c.textAlign = 'left';
+      c.fillText('?', 96, 744 + Math.sin(t * 3) * 6); c.font = '700 60px Caveat'; c.fillText('?', 150, 690 + Math.sin(t * 3 + 1.4) * 6);
+      c.restore();
+    }
+    const k = easeOut(seg(t, 6.0, 6.45)) * (1 - seg(t, 8.6, 9.2));
+    if (k > 0) {
+      c.save(); c.translate(132, 704); c.scale(k, k);
+      ell(c, 0, 0, 34, 34, '#F8B010');
+      c.strokeStyle = '#1A1206'; c.lineWidth = 7; c.lineCap = 'round'; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(-14, 1); c.lineTo(-4, 12); c.lineTo(16, -11); c.stroke();
+      c.restore();
+    }
+  }
+
+  function drawLogo(c, t, S) {
+    const L = logoPath(S, t); if (!L || !logo) return;
+    for (let k = 1; k <= 6; k++) {
+      const P = logoPath(S, t - k * 0.045); if (!P) break;
+      c.globalAlpha = 0.5 * (1 - k / 7) * (P.fade ?? 1);
+      ell(c, P.x + Math.sin(k * 2.1) * 10, P.y + Math.cos(k * 1.7) * 10, 5 - k * 0.5, 5 - k * 0.5, k % 2 ? '#5FD9D3' : '#F8B010');
+    }
+    c.globalAlpha = 1;
+    if (Math.abs(L.y - S.bounce.y) < 34) { c.globalAlpha = 0.25; ell(c, L.x, S.bounce.y + 8, 54 * L.sx, 9, '#1D1612'); c.globalAlpha = 1; }
+    c.save(); c.translate(L.x, L.y); c.rotate(L.rot); c.scale(L.sx * L.s, L.sy * L.s); c.globalAlpha = L.fade ?? 1;
+    c.drawImage(logo, -60, -60, 120, 120); c.restore(); c.globalAlpha = 1;
+  }
+
+  function frame(T) {
+    const idx = Math.min(SCENES.length - 1, Math.floor(T / LOOP)), t = T - idx * LOOP, S = SCENES[idx];
+    if (idx !== shown) { shown = idx; showScene(idx); }
+    const flood = seg(t, 4.1, 5.9), radius = easeOut(flood) * 1700;
+    const zoom = 1 + 0.06 * ease(seg(t, 0, LOOP));
+    // the camera follows the logo down from the speaker to the phone
+    const y0 = S.cam[0] + (S.cam[1] - S.cam[0]) * ease(seg(t, 3.1, 4.4)), cy = y0 + VH / 2;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, VH);
+    ctx.setTransform(zoom, 0, 0, zoom, 360 * (1 - zoom), cy * (1 - zoom) - y0);
+    if (radius < 1650) { drawWorld(S, wctx, S.gray, t); ctx.drawImage(world, 0, 0); }
+    if (radius > 0) {
+      drawWorld(S, cctx, S.colour, t);
+      if (radius < 1650) {
+        cctx.globalCompositeOperation = 'destination-in';
+        const RC = S.reveal, g = cctx.createRadialGradient(RC.x, RC.y, Math.max(0, radius - 200), RC.x, RC.y, radius);
+        g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        cctx.fillStyle = g; cctx.fillRect(0, 0, W, H); cctx.globalCompositeOperation = 'source-over';
+      }
+      ctx.drawImage(colour, 0, 0);
+    }
+    enBubble(ctx, t, S); marks(ctx, t); sideBubble(ctx, t, S);
+    drawLogo(ctx, t, S);
+    if (t > 4.05 && t < 4.6) { ctx.globalAlpha = 0.5 * (1 - seg(t, 4.05, 4.6)); const r0 = S.prop.h * 0.65; ell(ctx, S.land.x, S.land.y, r0, r0, '#FFF6DC'); ctx.globalAlpha = 1; }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 0.06; ctx.drawImage(paper, 0, 0, W, VH); ctx.globalAlpha = 1;
+    // story bars and caption, in screen space (the app draws its own in clean renders)
+    if (!CLEAN) {
+    for (let i = 0; i < SCENES.length; i++) {
+      const x = 28 + i * 170; ctx.fillStyle = 'rgba(43,38,34,0.2)'; rr(ctx, x, 26, 158, 6, 3); ctx.fill();
+      const f = i < idx ? 1 : i === idx ? seg(t, 0, LOOP) : 0;
+      if (f > 0) { ctx.fillStyle = CHAR; rr(ctx, x, 26, 158 * f, 6, 3); ctx.fill(); }
+    }
+    // the scene title shows while the speaker talks, then gets out of the camera's way
+    ctx.globalAlpha = 1 - seg(t, 2.9, 3.4);
+    ctx.font = '700 54px Caveat'; const capW = Math.max(300, ctx.measureText(S.title).width + 26);
+    ctx.fillStyle = 'rgba(236,230,218,0.82)'; rr(ctx, 22, 50, capW, 104, 18); ctx.fill();
+    ctx.fillStyle = CHAR; ctx.textAlign = 'left'; ctx.fillText(S.title, 34, 98);
+    ctx.font = '500 24px Vazirmatn'; ctx.fillStyle = '#5B554C'; ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillText(S.fa, 6 + capW, 136); ctx.direction = 'ltr'; ctx.globalAlpha = 1;
+    }
+    const fade = Math.max(1 - seg(t, 0, 0.5), seg(t, 9.5, LOOP));
+    if (fade > 0) { ctx.globalAlpha = fade; ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, VH); ctx.globalAlpha = 1; }
+  }
+
+  function loading(p) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, VH);
+    ctx.fillStyle = CHAR; ctx.font = '700 52px Caveat'; ctx.textAlign = 'center'; ctx.fillText('painting the scene…', W / 2, 400);
+    ctx.fillStyle = 'rgba(43,38,34,0.2)'; rr(ctx, 210, 436, 300, 8, 4); ctx.fill();
+    ctx.fillStyle = '#F8B010'; rr(ctx, 210, 436, 300 * p, 8, 4); ctx.fill();
+  }
+
+  function showScene() {}
+
+  function tick(now) {
+    const dt = last ? (now - last) / 1000 : 0; last = now;
+    if (ready && !window.__capture) {
+      if (playing) {
+        const before = Math.floor(clock / LOOP);
+        clock = (clock + dt) % (LOOP * SCENES.length);
+        const after = Math.floor(clock / LOOP);
+        // if the next scene is still being painted, replay this one meanwhile
+        if (after !== before && !SCENES[after].colour) clock = before * LOOP + (clock % LOOP);
+      }
+      frame(clock);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  async function paintScene(S, onProgress) {
+    const colourSet = {}, graySet = {};
+    for (let k = 0; k < S.parts.length; k++) {
+      const [name, draw, detail, seed] = S.parts[k];
+      const src = mk(W, H), sc = src.getContext('2d'); draw(sc);
+      const painted = await paint(src, seed, p => onProgress && onProgress((k + p) / S.parts.length));
+      if (detail) detail(painted.getContext('2d'));
+      colourSet[name] = painted; graySet[name] = charcoal(painted);
+    }
+    S.gray = graySet; S.colour = colourSet;
+  }
+
+  async function build() {
+    loading(0);
+    try { await Promise.all([['700 40px Caveat', '¡¿éí'], ['700 20px Vazirmatn'], ['500 20px Vazirmatn'], ['400 34px "ZCOOL KuaiLe"', SCENES[1].en.lines.join('')]].map(([f, txt]) => document.fonts.load(f, txt))); } catch (e) { }
+    logo = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'logo.png'; });
+    paper = grain();
+    await paintScene(SCENES[0], loading);
+    ready = true;
+    if (reduce) clock = 7.0;
+    for (let k = 1; k < SCENES.length; k++) await paintScene(SCENES[k]);
+    if (window.__forceT != null) { clock = window.__forceT; playing = false; }
+    // for render.py: draw any moment, then read the canvas
+    window.__film = { frame, LOOP, scenes: SCENES.length, fps: 30, canvas: film };
+  }
+
+  requestAnimationFrame(tick);
+  build();
+})();
+</script>

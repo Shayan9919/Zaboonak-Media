@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<title>Zaboonak launch story</title>
+<link rel="stylesheet" href="common.css">
+<style>
+.layer { position: absolute; inset: 0; }
+.fa-cap { position: absolute; left: 70px; right: 70px; text-align: center; font-family: Vazirmatn, sans-serif; direction: rtl; font-weight: 700; }
+#bubble { position: absolute; left: 90px; right: 150px; top: 330px; padding: 38px 44px; border-radius: 48px 48px 48px 12px;
+  background: #F4F6F8; color: #101820; font-size: 46px; font-weight: 700; line-height: 1.32; letter-spacing: -.01em;
+  transform-origin: 0% 100%; box-shadow: 0 30px 60px -20px rgba(0,0,0,.7); }
+#bubble2 { position: absolute; left: 90px; top: 690px; padding: 26px 40px; border-radius: 40px 40px 40px 12px;
+  background: #F4F6F8; color: #101820; font-size: 52px; font-weight: 700; transform-origin: 0% 100%; opacity: 0; }
+#who { position: absolute; left: 100px; top: 268px; font-size: 30px; font-weight: 600; color: var(--mute); }
+#meCap { top: 900px; font-size: 54px; }
+#face { position: absolute; left: 50%; top: 1010px; width: 300px; height: 300px; margin-left: -150px; font-size: 250px; line-height: 300px; text-align: center; }
+#face span { position: absolute; inset: 0; }
+#yes { position: absolute; left: 0; right: 0; top: 1350px; text-align: center; font-size: 56px; font-weight: 700; color: var(--sun); }
+#so1 { top: 760px; font-size: 80px; color: var(--mute); }
+#so2 { top: 880px; font-size: 92px; line-height: 1.35; }
+.dot { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; }
+#logo { position: absolute; left: 50%; top: 820px; width: 340px; height: 340px; margin: -170px 0 0 -170px; }
+#name { position: absolute; left: 0; right: 0; top: 1010px; text-align: center; font-family: Vazirmatn, sans-serif; font-size: 120px; font-weight: 700; line-height: 1.3; }
+#latin { position: absolute; left: 0; right: 0; top: 1175px; text-align: center; font-size: 34px; font-weight: 600; color: var(--mute); letter-spacing: .24em; }
+.chip { position: absolute; height: 76px; padding: 0 30px; border-radius: 38px; display: flex; align-items: center; white-space: nowrap;
+  font-family: Vazirmatn, sans-serif; font-size: 34px; font-weight: 600; background: rgba(15,28,36,.9); border: 2px solid; transform: translate(-50%, -50%); }
+#launched { top: 330px; font-size: 104px; line-height: 1.3; }
+#joke { top: 1150px; font-size: 52px; line-height: 1.5; }
+#stores { position: absolute; left: 0; right: 0; top: 1340px; display: flex; justify-content: center; gap: 22px; }
+.conf { position: absolute; width: 18px; height: 30px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- scene 1: the nod -->
+  <div class="layer" id="s1">
+    <div id="who">🛒 at the shop</div>
+    <div id="bubble"></div>
+    <div id="bubble2">Hello? 🤨</div>
+    <div class="fa-cap" id="meCap">من، وقتی هیچی نمی&nbsp;فهمم:</div>
+    <div id="face"><span id="f1">🙂</span><span id="f2">😅</span></div>
+    <div id="yes">“Yes, yes.”</div>
+  </div>
+  <!-- scene 2: so I built an app -->
+  <div class="layer" id="s2">
+    <div class="fa-cap" id="so1">خب…</div>
+    <div class="fa-cap" id="so2">پس یه اپ ساختم.</div>
+  </div>
+  <!-- scene 3: colours to logo -->
+  <div class="layer" id="s3">
+    <div id="dots"></div>
+    <img src="logo.png" id="logo" alt="">
+    <div id="name">زبونک</div>
+    <div id="latin">ZABOONAK</div>
+    <div id="chips"></div>
+  </div>
+  <!-- scene 4: launched -->
+  <div class="layer" id="s4">
+    <div id="confetti"></div>
+    <div class="fa-cap" id="launched">زبونک منتشر شد! 🎉</div>
+    <div class="fa-cap" id="joke">دیگه لازم نیست<br>فقط سر تکون بدی 😎</div>
+    <div id="stores"></div>
+  </div>
+</div>
+
+<script src="common.js"></script>
+<script>
+const { $, out, lerp, clamp, ease, back } = R;
+const COLORS = ['#12AFBB', '#3FC4CE', '#F8B010', '#F08A24'];
+const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+
+// beats
+const B = { bubble: .15, cap: 1.0, face: 1.5, b2: 3.0, sweat: 3.15, wipe: 4.3, so1: 4.55, so2: 5.15, dots: 6.6, merge: 7.9,
+  chips: 8.5, out3: 10.2, launch: 10.4, joke: 11.3, stores: 12.0 };
+const TOTAL = 15;
+
+// scene 1 bubble types out word by word
+const BUBBLE = 'So would you like the extended coverage, or the regular plan with the add-on?';
+const words = R.words($('bubble'), BUBBLE);
+const typeA = B.bubble + .25, typeB = 2.4;
+
+// colour dots and orbiting feature chips
+const dots = Array.from({ length: 12 }, (_, i) => { const d = document.createElement('div'); d.className = 'dot';
+  d.style.background = COLORS[i % 4]; $('dots').appendChild(d); return d; });
+const CHIPS = [['گفتگو', '#12AFBB'], ['سخنرانی', '#F8B010'], ['زیرنویس', '#3FC4CE'], ['دوبله', '#F08A24']];
+const chips = CHIPS.map(([t, c]) => { const d = document.createElement('div'); d.className = 'chip'; d.textContent = t;
+  d.style.borderColor = c; d.style.color = c; $('chips').appendChild(d); return d; });
+
+// store pills (same as the reels' end card)
+$('stores').innerHTML = `<div class="store">${R.icon('apple')}<div><small>دانلود از</small><b>App Store</b></div></div>
+  <div class="store">${R.icon('play')}<div><small>دریافت از</small><b>Google Play</b></div></div>`;
+
+// confetti
+const conf = Array.from({ length: 90 }, (_, i) => { const d = document.createElement('div'); d.className = 'conf';
+  d.style.background = COLORS[i % 4]; if (i % 5 === 0) d.style.background = '#fff'; $('confetti').appendChild(d); return d; });
+
+// sounds for the renderer
+window.SFX = [
+  { kind: 'pop', at: B.bubble }, { kind: 'pop', at: B.b2 }, { kind: 'pop', at: B.face },
+  { kind: 'whoosh', at: B.wipe - .15 }, { kind: 'pop', at: B.so2 },
+  { kind: 'whoosh', at: B.dots - .1 }, { kind: 'pop', at: B.merge + .1 },
+  { kind: 'pop', at: B.launch }, { kind: 'pop', at: B.stores },
+  ...words.map((_, i) => ({ kind: 'tick', at: typeA + (typeB - typeA) * i / words.length })),
+  ...chips.map((_, i) => ({ kind: 'tick', at: B.chips + i * .14 })),
+];
+window.CLIPS = []; window.TAPS = []; window.AMBIENCE = null;
+window.TIMELINE = { end: B.launch - .3, total: TOTAL, cover: 12.8 };
+
+const show = (el, a, b, dy = 30) => { const kin = out((t0 - a) / .35), kout = b == null ? 0 : out((t0 - b) / .3);
+  el.style.opacity = Math.min(kin, 1 - kout); el.style.transform = `translateY(${(1 - kin) * dy - kout * dy}px)`; };
+let t0 = 0;
+
+window.renderAt = t => {
+  t0 = t;
+  // scene 1
+  const wipe = ease((t - B.wipe) / .45);
+  $('s1').style.transform = `translateX(${wipe * -1080}px)`; $('s1').style.opacity = 1 - wipe;
+  const bk = back((t - B.bubble) / .4);
+  $('bubble').style.transform = `scale(${clamp(bk, 0, 2)})`; $('bubble').style.opacity = clamp((t - B.bubble) / .15);
+  $('who').style.opacity = clamp((t - B.bubble) / .3) * .9;
+  R.stream(words, t, typeA, typeB, null, 0, '#101820');
+  const b2 = back((t - B.b2) / .35);
+  $('bubble2').style.opacity = clamp((t - B.b2) / .12); $('bubble2').style.transform = `scale(${clamp(b2, 0, 2)}) rotate(${-3 * clamp(b2)}deg)`;
+  show($('meCap'), B.cap, null);
+  const fk = back((t - B.face) / .4), nod = t > B.face + .3 ? Math.sin((t - B.face) * 15) : 0;
+  $('face').style.opacity = clamp((t - B.face) / .15);
+  $('face').style.transform = `translateY(${nod * 16}px) rotate(${nod * 4}deg) scale(${clamp(fk, 0, 2)})`;
+  const sw = t >= B.sweat; $('f1').style.opacity = sw ? 0 : 1; $('f2').style.opacity = sw ? 1 : 0;
+  show($('yes'), B.face + .4, null, 20);
+  // scene 2
+  $('s2').style.opacity = t < B.dots + .2 ? 1 : 1 - out((t - B.dots - .2) / .3);
+  show($('so1'), B.so1, B.dots - .1, 20);
+  const s2k = back((t - B.so2) / .45);
+  $('so2').style.opacity = Math.min(clamp((t - B.so2) / .2), 1 - out((t - B.dots) / .3));
+  $('so2').style.transform = `scale(${lerp(.6, 1, clamp(s2k, 0, 1.2))})`;
+  // scene 3: dots fly in, swirl, merge into the logo
+  const cx = 540, cy = 820;
+  dots.forEach((d, i) => {
+    const a0 = i / dots.length * Math.PI * 2 + rnd(i, 1);
+    const fin = out((t - B.dots - i * .03) / .6), swirl = (t - B.dots) * 3.2, merge = ease((t - B.merge + .25) / .4);
+    const r = lerp(900, 260 + rnd(i, 2) * 80, fin) * (1 - merge);
+    d.style.left = (cx + Math.cos(a0 + swirl) * r) + 'px'; d.style.top = (cy + Math.sin(a0 + swirl) * r) + 'px';
+    d.style.transform = `scale(${lerp(.6 + rnd(i, 3) * .6, .2, merge)})`;
+    d.style.opacity = t > B.dots ? (1 - merge) : 0;
+  });
+  const lk = back((t - B.merge) / .5);
+  const s3out = ease((t - B.out3) / .35);
+  $('logo').style.opacity = clamp((t - B.merge) / .15) * (1 - s3out);
+  $('logo').style.transform = `scale(${clamp(lk, 0, 2) * lerp(1, .55, s3out)}) rotate(${(1 - clamp(lk)) * -40}deg) translateY(${s3out * -420}px)`;
+  [['name', B.merge + .3], ['latin', B.merge + .45]].forEach(([id, a]) => {
+    const k = out((t - a) / .35); $(id).style.opacity = Math.min(k, 1 - s3out); $(id).style.transform = `translateY(${(1 - k) * 30}px)`; });
+  chips.forEach((c, i) => {
+    const k = back((t - B.chips - i * .14) / .4), ang = i / 4 * Math.PI * 2 - Math.PI / 4 + (t - B.chips) * .5;
+    c.style.left = (cx + Math.cos(ang) * 390) + 'px'; c.style.top = (980 + Math.sin(ang) * 520) + 'px';
+    c.style.opacity = clamp((t - B.chips - i * .14) / .15) * (1 - s3out);
+    c.style.transform = `translate(-50%,-50%) scale(${clamp(k, 0, 2) * (1 - s3out)})`;
+  });
+  // scene 4: launched
+  const lt = back((t - B.launch) / .5);
+  $('launched').style.opacity = clamp((t - B.launch) / .15);
+  $('launched').style.transform = `scale(${clamp(lt, 0, 2)}) rotate(${(1 - clamp(lt)) * 8}deg)`;
+  // logo returns small above the headline? keep it: centre logo after launch
+  if (t >= B.out3) {
+    const lk2 = back((t - B.launch - .2) / .5);
+    $('logo').style.opacity = clamp((t - B.launch - .2) / .15); $('logo').style.top = '800px';
+    $('logo').style.transform = `scale(${clamp(lk2, 0, 2) * .82}) rotate(${Math.sin(t * 2.2) * 3}deg)`;
+  } else $('logo').style.top = '820px';
+  show($('joke'), B.joke, null, 30);
+  const sk = out((t - B.stores) / .4);
+  $('stores').style.opacity = sk; $('stores').style.transform = `translateY(${(1 - sk) * 40}px)`;
+  conf.forEach((d, i) => {
+    const x = t - B.launch - rnd(i, 1) * .15;
+    if (x < 0) { d.style.opacity = 0; return; }
+    const ang = -Math.PI / 2 + (rnd(i, 2) - .5) * 2.6, sp = 900 + rnd(i, 3) * 1300;
+    d.style.left = (540 + Math.cos(ang) * sp * x) + 'px';
+    d.style.top = (520 + Math.sin(ang) * sp * x + 1100 * x * x) + 'px';
+    d.style.transform = `rotate(${rnd(i, 4) * 360 + x * (300 + rnd(i, 5) * 600)}deg) scaleY(${Math.cos(x * (8 + rnd(i, 6) * 6))})`;
+    d.style.opacity = clamp(1 - (x - 2.6) / .6);
+  });
+};
+
+const q = new URLSearchParams(location.search);
+if (q.has('t')) window.renderAt(parseFloat(q.get('t')));
+else if (!q.has('capture')) { const s = performance.now();
+  (function loop() { window.renderAt(((performance.now() - s) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+</script>
+</body>
+</html>
