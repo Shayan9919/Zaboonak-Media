@@ -1,10 +1,11 @@
 """Music and mix. 150 BPM: one pulse is 0.2 s, and every cut of the film lands on a pulse, so the picture is the drum part.
-Everything is synthesised here except the 50 recorded names. Writes out/mouths/mix.wav at -14 LUFS."""
+Everything is synthesised here except the 50 recorded names. Writes out/mouths/mix.wav at -14 LUFS;
+`sound.py people` writes out/people/mix.wav with the names that film records again."""
 import json, subprocess, sys
 from pathlib import Path
 import numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt, fftconvolve
-HERE = Path(__file__).parent; SR = 48000; rng = np.random.default_rng(5)
+HERE = Path(__file__).parent; FILM = sys.argv[1] if len(sys.argv) > 1 else 'mouths'; SR = 48000; rng = np.random.default_rng(5)
 J = json.loads(subprocess.check_output(['node', '-e', f"console.log(JSON.stringify(require('{HERE}/langs.js')))"])); L, T = J['LANGS'], J['T']
 N = int(T['total'] * SR); P = .2
 bus = {k: np.zeros((N, 2)) for k in ('drum', 'str', 'pad', 'brass', 'fx', 'vox')}
@@ -80,7 +81,7 @@ for k, m in enumerate((74, 78, 81, 86)):
 # ---- the voices
 env = lambda x, h: np.convolve(np.abs(x), np.ones(h) / h, 'same')
 for i, l in enumerate(L):
-    x, _ = sf.read(HERE / f"voices/cut/{l['code']}.wav"); fast = l['n'] == 1
+    own = HERE.parent / FILM / f"voices/cut/{l['code']}.wav"; x, _ = sf.read(own if own.exists() else HERE / f"voices/cut/{l['code']}.wav"); fast = l['n'] == 1
     # the next name must win: once it starts, this one drops back quickly
     g = np.ones(len(x)); k = int((l['dur'] - .015) * SR); f = int(.05 * SR)
     if len(x) > k: g[k:] = .12; g[k:k + f] = np.linspace(1, .12, f)[:len(x) - k]
@@ -100,7 +101,7 @@ music = .62 * bus['drum'] + .62 * bus['str'] + .55 * bus['pad'] + .55 * bus['bra
 a, b = int(T['hush'] * SR), int(T['tongue'] * SR); m = np.ones(N); m[a:b] = np.maximum(.03, np.exp(-np.arange(b - a) / SR * 22)); music *= m[:, None]
 duck = np.clip(env(bus['vox'].mean(1), 3600) * 5, 0, 1); duck = fftconvolve(duck, np.ones(2400) / 2400, 'same'); music *= (1 - .56 * duck)[:, None]
 mix = np.tanh((music * .8 + bus['vox'] * 1.25) * .8); fade = int(.5 * SR); mix[-fade:] *= np.linspace(1, 0, fade)[:, None]
-OUT = HERE.parent / 'out/mouths'; OUT.mkdir(parents=True, exist_ok=True); sf.write(OUT / 'raw.wav', mix * .8, SR)
+OUT = HERE.parent / 'out' / FILM; OUT.mkdir(parents=True, exist_ok=True); sf.write(OUT / 'raw.wav', mix * .8, SR)
 r = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(OUT / 'raw.wav'), '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr; q = json.loads(r[r.rindex('{'):])
 subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(OUT / 'raw.wav'), '-af', f"volume={-14 - float(q['input_i']):.2f}dB,alimiter=limit=0.72:level=false", '-ar', '48000', str(OUT / 'mix.wav')], check=True)
 v = lambda x, a, b: 20 * np.log10(np.sqrt((x[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-9)

@@ -9,32 +9,33 @@
     await Promise.all([...LANGS.map(l => document.fonts.load(`900 100px ${PO}`, l.name)), document.fonts.load(`900 100px ${FA}`, 'زبونک۵۰')]); await document.fonts.ready; })();
   const shape = (l, x) => { const v = VOICES[l.code], at = a => { const i = x * 30, k = Math.floor(i); return i < 0 ? 0 : lerp(a[k] || 0, a[k + 1] || 0, i - k); }; return { o: at(v.open), r: at(v.round) }; };
 
-  function flag(id, x, y, w, stroke = 8, col = INK) { const h = w * .75; c.fillStyle = col; c.fillRect(x + 8, y + 8, w, h); if (flags[id]) c.drawImage(flags[id], x, y, w, h); c.strokeStyle = col; c.lineWidth = stroke; c.strokeRect(x, y, w, h); }
+  function flag(id, x, y, w, b = 7) { const h = w * .75; c.fillStyle = INK; c.fillRect(x - b - 3, y - b - 3, w + 2 * b + 14, h + 2 * b + 14); c.fillStyle = CREAM; c.fillRect(x - b, y - b, w + 2 * b, h + 2 * b); if (flags[id]) c.drawImage(flags[id], x, y, w, h); }
 
-  // a person standing on y = 0, `w` wide; the mouth is redrawn over the portrait and follows the voice
+  // a person cut off at y = 0, `w` wide; the painted mouth itself opens and follows the voice
   function person(l, w, m) {
-    const a = art[l.code], f = FACES[l.code];
-    if (!a) { c.fillStyle = INK; c.beginPath(); c.ellipse(0, -w * .86, w * .2, w * .26, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(0, 0, w * .42, w * .5, 0, Math.PI, 0); c.fill(); return; }
-    const h = w * a.height / a.width; c.drawImage(a, -w / 2, -h, w, h); if (m && m.o > .1) talk(f, w, h, m);
+    const a = art[l.code]; if (!a) return; const k = w / a.width; c.save(); c.scale(k, k); c.translate(-a.width / 2, -a.height); c.drawImage(a, 0, 0); if (m && m.o > .08) talk(a, FACES[l.code], m, k); c.restore();
   }
-  function talk(f, w, h, m) {
-    const s = f.w * w / 2, o = clamp((m.o - .1) / .9), W = s * (1.02 - .22 * m.r), H = s * (.14 + .82 * o), lip = Math.max(2, s * .15);
-    c.save(); c.translate((f.x - .5) * w, (f.y - 1) * h); c.rotate(f.a || 0);
-    const p = (gx, up, lo) => { c.beginPath(); c.moveTo(-W - gx, 0); c.bezierCurveTo(-W * .55, -up, -W * .2, -up * 1.05, 0, -up * .9); c.bezierCurveTo(W * .2, -up * 1.05, W * .55, -up, W + gx, 0); c.bezierCurveTo(W * .62, lo * 1.2, W * .3, lo * 1.32, 0, lo * 1.32); c.bezierCurveTo(-W * .3, lo * 1.32, -W * .62, lo * 1.2, -W - gx, 0); c.closePath(); };
-    p(lip * .7, H * .42 + lip * 1.1, H * .58 + lip * 1.35); c.fillStyle = f.lip; c.fill(); c.strokeStyle = INK; c.lineWidth = Math.max(1.5, s * .05); c.stroke();
-    p(0, H * .42, H * .58); c.save(); c.clip(); c.fillStyle = '#4A1022'; c.fillRect(-s * 2, -s * 2, s * 4, s * 4);
-    c.fillStyle = '#E8566B'; c.beginPath(); c.ellipse(0, H * .8, W * .55, H * .38, 0, 0, 7); c.fill(); c.fillStyle = '#FFFDF4'; c.beginPath(); c.roundRect(-W * .7, -H, W * 1.4, H * .6 + s * .16, s * .08); c.fill(); c.restore();
-    p(0, H * .42, H * .58); c.stroke(); c.restore();
+  // the lower lip and chin are redrawn column by column, pushed down from the line between the lips; the gap is the open mouth
+  function talk(a, f, m, k) {
+    const mw = f.x1 - f.x0, mid = (f.x0 + f.x1) / 2, half = mw / 2 * (1 - .22 * m.r), n = f.y.length - 1, step = Math.max(1, Math.round(1.6 / k)), o = clamp((m.o - .08) / .92);
+    const line = x => { const g = clamp((x - f.x0) / mw) * n, i = Math.min(n - 1, Math.floor(g)); return lerp(f.y[i], f.y[i + 1], g - i); }, cy = line(mid), D = (f.chin - cy) * .86, S = Math.min(mw * (.1 + .36 * o), (D - f.lip) * .62);
+    const gap = x => { const u = Math.abs(x - mid) / half; return u >= 1 ? 0 : S * Math.pow(1 - Math.pow(u, 2.3), .75); }, from = Math.ceil(mid - half), to = Math.floor(mid + half);
+    for (let x = from; x < to; x += step) { const L = line(x), g = gap(x), q = Math.min(step, to - x), d = cy + D - L - f.lip; if (g < .5) continue; c.drawImage(a, x, L, q, f.lip, x, L + g, q + .6, f.lip + .6); c.drawImage(a, x, L + f.lip, q, d, x, L + f.lip + g, q + .6, d - g); }
+    const hole = () => { c.beginPath(); for (let i = 0; i <= 24; i++) { const x = mid - half + half * i / 12; c.lineTo(x, line(x)); } for (let i = 24; i >= 0; i--) { const x = mid - half + half * i / 12; c.lineTo(x, line(x) + gap(x)); } c.closePath(); };
+    c.save(); hole(); c.fillStyle = '#4A1022'; c.fill(); c.clip(); c.fillStyle = '#D9506A'; c.beginPath(); c.ellipse(mid, cy + S * 1.12, half * .62, S * .5, 0, 0, 7); c.fill();
+    c.strokeStyle = '#FFFDF4'; c.lineWidth = Math.min(S * .62, mw * .17) * 2; c.beginPath(); for (let i = 1; i <= 23; i++) { const x = mid - half + half * i / 12; c.lineTo(x, line(x)); } c.stroke(); c.restore();
+    hole(); c.strokeStyle = INK; c.lineWidth = Math.max(3, mw * .03); c.lineJoin = 'round'; c.stroke();
   }
 
+  const tagY = l => { const a = art[l.code]; return a ? Math.max(1575, 2000 - (a.height - FACES[l.code].chin) * 990 / a.width * 1.03 + 135) : 1575; };   // the Farsi name sits on the chest, clear of the chin
   function shot(l, t) {
     const S = l.look, x = t - l.at, n = l.n, m = shape(l, x + .02); c.fillStyle = S.p[0]; c.fillRect(0, 0, 1080, 1920); D.pattern(c, S.pat, S.p[1], t, 1080, 1920, 1100);
     const punch = .1 * Math.exp(-x * 16), rise = n >= 2 ? 60 * Math.exp(-x * 14) : 0;
-    c.save(); c.translate(540, 1930 + rise); c.rotate((l.i % 2 ? 1 : -1) * (.03 * Math.exp(-x * 9) + .006 * Math.sin(x * 7))); const z = 1 + punch + .03 * x + .012 * m.o; c.scale(z, z); person(l, 990, m); c.restore();
+    c.save(); c.translate(540, 2000 + rise); c.rotate((l.i % 2 ? 1 : -1) * (.03 * Math.exp(-x * 9) + .006 * Math.sin(x * 7))); const z = 1 + punch + .03 * x + .012 * m.o; c.scale(z, z); person(l, 990, m); c.restore();
     const k = (n === 1 ? 1 + .08 * Math.exp(-x * 20) : lerp(1.2, 1, back(x / .16))) * (1 + .03 * m.o);
-    c.save(); c.translate(540, 505); c.scale(k, k); D.text(c, l.lines, PO, 0, 0, 930, 215, S.p[2], S.p[3], 14, 330); c.restore();
+    c.save(); c.translate(540, 498); c.scale(k, k); D.text(c, l.lines, PO, 0, 0, 930, 215, S.p[2], S.p[3], 14, 330); c.restore();
     flag(l.who[0], 72, 236, 168); D.text(c, [fa(l.i + 1)], FA, 950, 298, 160, 78, S.p[2], null, 0, 120);
-    const kf = n >= 3 ? back((x - .1) / .2) : 1; if (kf > 0) { c.save(); c.translate(540, 1480); c.rotate(-.03); c.scale(kf, kf); const f = D.fit([l.fa], FA, 760, 140, 140), w = Math.max(320, f.w + 120);
+    const kf = n >= 3 ? back((x - .1) / .2) : 1; if (kf > 0) { c.save(); c.translate(540, tagY(l)); c.rotate(-.03); c.scale(kf, kf); const f = D.fit([l.fa], FA, 760, 140, 140), w = Math.max(320, f.w + 120);
       c.fillStyle = S.p[3] === S.p[5] ? S.p[2] : S.p[3]; c.fillRect(-w / 2 + 14, -78, w, 184); c.fillStyle = S.p[5]; c.fillRect(-w / 2, -92, w, 184); D.text(c, [l.fa], FA, 0, 0, 760, 140, S.p[6], null, 0, 140); c.restore(); }
   }
 
@@ -44,7 +45,7 @@
     c.fillStyle = INK; c.fillRect(0, 0, 1080, 1920); D.pattern(c, 'rays', '#22223B', t * .6, 1080, 1920, 900);
     const rush = Math.pow(clamp((t - 2.5) / .7), 2) * 900;
     for (let k = 0; k < 40; k++) { const col = k % 5, row = Math.floor(k / 5), sp = 90 + 34 * ((col * 3) % 5), y = ((row * 290 + col * 130 + t * sp + rush) % 2320) - 240, a = .09 * Math.sin(t * 2 + k);
-      c.save(); c.translate(108 + col * 216, y); c.rotate(a); c.globalAlpha = 1; flag(order[(k * 7) % order.length], -74, -56, 148, 7, '#05050F'); c.restore(); }
+      c.save(); c.translate(108 + col * 216, y); c.rotate(a); c.globalAlpha = 1; flag(order[(k * 7) % order.length], -74, -56, 148, 6); c.restore(); }
     const band = (y, h, col) => { c.fillStyle = '#05050F'; c.fillRect(0, y + 16, 1080, h); c.fillStyle = col; c.fillRect(0, y, 1080, h); };
     const k2 = t >= 1.8, k = k2 ? back((t - 1.8) / .28) : 1; c.save(); c.translate(540, 900); c.rotate(-.035); c.translate(-540, -900);
     c.save(); c.translate(-60, 0); c.scale(1.12, 1); band(690, 420, k2 ? RED : YEL); c.restore(); c.translate(540, 900); c.scale(k, k);
@@ -65,7 +66,7 @@
     const x = t - T.tongue, sh = 22 * Math.exp(-x * 7); c.save(); c.translate(sh * Math.sin(x * 90), sh * Math.cos(x * 77)); tiles(1.06 + .012 * x, 540, 960, l => ({ o: .5 + .5 * Math.sin(x * 11 + l.i * 1.9), r: .2 }));
     const slam = (a, d = .22) => lerp(2.2, 1, back((x - a) / d, 1.2)), k = clamp(x / .1); c.translate(540, 960); c.rotate(-.035); c.scale(1.12, 1); c.fillStyle = INK; c.fillRect(-540, -470 * k + 22, 1080, 940 * k); c.fillStyle = YEL; c.fillRect(-540, -470 * k, 1080, 940 * k); c.scale(1 / 1.12, 1);
     const put = (s, a, y, bw, bh, col, shc, off, max) => { if (x < a) return; const q = slam(a); c.save(); c.translate(0, y); c.scale(q, q); c.globalAlpha = clamp((x - a) / .06); D.text(c, [s], FA, 0, 0, bw, bh, col, shc, off, max); c.restore(); };
-    put('بیش از', .04, -325, 700, 150, INK, null, 0, 210); put('۵۰', .32, 5, 900, 430, RED, INK, 22, 720); put('زبان', .55, 335, 700, 190, INK, null, 0, 250); c.restore();
+    put('بیش از', .04, -325, 700, 150, INK, null, 0, 210); put('۵۰', .32, 5, 900, 430, RED, INK, 22, 720); put('زبان', .55, 350, 700, 190, INK, null, 0, 250); c.restore();
   }
 
   function end(t) {
