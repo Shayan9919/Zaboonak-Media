@@ -1,0 +1,77 @@
+// Comic drawing kit: brush-ink outlines that "boil" like hand-drawn animation, cel shadows with halftone dots, faces, arms, hands, bubbles.
+(function () {
+  const K = window.K = {}; let c, seed = 0;
+  const INK = K.INK = '#1D1830', CREAM = K.CREAM = '#FFF4DE', TEAL = K.TEAL = '#12AFBB', YEL = K.YEL = '#FFC32B', COR = K.COR = '#F2604B';
+  const clamp = K.clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = K.lerp = (a, b, k) => a + (b - a) * k;
+  K.ease = k => { k = clamp(k); return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+  K.out = k => 1 - Math.pow(1 - clamp(k), 3);
+  K.back = (k, s = 1.9) => { k = clamp(k); return 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2); };
+  K.use = (ctx, s) => { c = ctx; seed = s; };
+  const TAU = Math.PI * 2;
+  // points: [x, y] smooth, [x, y, 1] corner
+  const dense = K.dense = (p, closed = true, n = 12) => { const o = [], m = p.length, at = i => closed ? p[(i + m) % m] : p[clamp(i, 0, m - 1)];
+    for (let i = 0; i < (closed ? m : m - 1); i++) { const a = at(i - 1), b = at(i), d = at(i + 1), e = at(i + 2), t1 = b[2] ? [0, 0] : [(d[0] - a[0]) / 2, (d[1] - a[1]) / 2], t2 = d[2] ? [0, 0] : [(e[0] - b[0]) / 2, (e[1] - b[1]) / 2];
+      const L = Math.hypot(d[0] - b[0], d[1] - b[1]), q = Math.max(2, Math.min(n * 2, Math.round(L / 9)));
+      for (let j = 0; j < q; j++) { const u = j / q, u2 = u * u, u3 = u2 * u, h0 = 2 * u3 - 3 * u2 + 1, h1 = u3 - 2 * u2 + u, h2 = -2 * u3 + 3 * u2, h3 = u3 - u2; o.push([h0 * b[0] + h1 * t1[0] + h2 * d[0] + h3 * t2[0], h0 * b[1] + h1 * t1[1] + h2 * d[1] + h3 * t2[1]]); } }
+    if (!closed) o.push(p[m - 1]); return o; };
+  const wob = p => p.map(([x, y]) => [x + 1.5 * Math.sin(y * .031 + seed * 2.1) + .8 * Math.sin(x * .07 + seed * 4.3), y + 1.5 * Math.sin(x * .029 + seed * 1.7) + .8 * Math.sin(y * .083 + seed * 3.1)]);
+  K.E = (x, y, rx, ry = rx, r = 0, n = 16) => [...Array(n).keys()].map(i => { const a = i / n * TAU, u = Math.cos(a) * rx, v = Math.sin(a) * ry; return [x + u * Math.cos(r) - v * Math.sin(r), y + u * Math.sin(r) + v * Math.cos(r)]; });
+  const trace = (p, closed = true) => { p.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); if (closed) c.closePath(); };
+  K.trace = trace;
+  const normal = (p, i, closed) => { const m = p.length, a = closed ? p[(i - 1 + m) % m] : p[Math.max(0, i - 1)], b = closed ? p[(i + 1) % m] : p[Math.min(m - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dy / l, -dx / l]; };
+  const area = p => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0);
+  const outline = (p, w, col) => { const sg = area(p) > 0 ? 1 : -1, A = [], B = []; p.forEach((q, i) => { let [nx, ny] = normal(p, i, true); nx *= sg; ny *= sg; const k = w * (.72 + .42 * Math.max(-.6, nx * .35 + ny * .9)); A.push([q[0] + nx * k * .75, q[1] + ny * k * .75]); B.push([q[0] - nx * k * .4, q[1] - ny * k * .4]); });
+    c.fillStyle = col; c.beginPath(); trace(A); trace(B); c.fill('evenodd'); };
+  // an open brush stroke, thick in the middle; taper: 0 both ends thin, 1 even
+  K.line = (pts, w = 7, col = INK, taper = .15, smooth = true) => { const p = wob(smooth ? dense(pts, false) : pts), m = p.length, A = [], B = []; p.forEach((q, i) => { const [nx, ny] = normal(p, i, false), u = i / (m - 1), k = w / 2 * (taper + (1 - taper) * Math.pow(Math.sin(Math.PI * clamp(u, .001, .999)), .6)); A.push([q[0] + nx * k, q[1] + ny * k]); B.push([q[0] - nx * k, q[1] - ny * k]); });
+    c.fillStyle = col; c.beginPath(); trace([...A, ...B.reverse()]); c.fill(); };
+  const dotPat = {}; const dots = (col, g = 13, r = 3.6) => { const k = col + g + r; if (dotPat[k]) return dotPat[k]; const s = document.createElement('canvas'); s.width = s.height = g * 2; const x = s.getContext('2d'); x.fillStyle = col; for (const [a, b] of [[0, 0], [g * 2, 0], [0, g * 2], [g * 2, g * 2], [g, g]]) { x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill(); } return dotPat[k] = c.createPattern(s, 'repeat'); };
+  K.dots = dots;
+  // filled shape: o.fill, o.w outline, o.sh shadow size (0 none), o.in: draws inside the shape, clipped
+  K.shape = (pts, o = {}) => { const p = wob(o.raw ? pts : dense(pts)); c.beginPath(); trace(p); c.fillStyle = o.fill || CREAM; c.fill(); const s = o.sh ?? 16;
+    if (s || o.in) { c.save(); c.beginPath(); trace(p); c.clip(); if (o.in) o.in(c);
+      if (s) { const cres = k => { c.beginPath(); c.rect(-3000, -3000, 8000, 8000); trace(p.map(q => [q[0] - s * k * .55, q[1] - s * k])); }; const sc = o.shc || 'rgba(60,20,90,.2)'; cres(1); c.fillStyle = sc; c.fill('evenodd'); cres(2.1); c.fillStyle = dots(sc); c.fill('evenodd'); } c.restore(); }
+    if (o.w !== 0) outline(p, o.w || 8, o.ink || INK); return p; };
+  // several round-ended strokes and circles joined in one inked blob (hands, hair locks)
+  K.blob = (parts, fill, w = 7) => { c.save(); c.lineCap = c.lineJoin = 'round'; for (const [col, e] of [[INK, w * 2], [fill, 0]]) { c.strokeStyle = c.fillStyle = col; for (const q of parts) { c.beginPath(); trace(wob(dense(q.p, false)), false); c.lineWidth = q.w + e; c.stroke(); } } c.restore(); };
+  // hand at x, y pointing along `a`; kind: open, fist, point, flat, pinch
+  K.hand = (x, y, a, s, skin, kind = 'open', flip = 1) => { c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s * flip); const F = (x0, y0, x1, y1, w = 17) => ({ p: [[x0, y0], [(x0 + x1) / 2, (y0 + y1) / 2 - 1], [x1, y1]], w });
+    const palm = { p: [[2, 0], [18, 0], [30, 0]], w: 46 };
+    const sets = { open: [palm, F(30, -18, 68, -34), F(38, -6, 80, -12), F(38, 7, 78, 11), F(32, 18, 66, 31), F(10, -18, 26, -52)], flat: [palm, F(30, -15, 74, -17), F(36, -5, 84, -5), F(36, 6, 82, 7), F(30, 16, 70, 18), F(12, -16, 40, -36)],
+      fist: [palm, F(38, -14, 40, -13, 24), F(41, -2, 42, -2, 24), F(38, 11, 39, 11, 23), F(14, -20, 32, -25)], point: [palm, F(34, -14, 88, -18), F(39, 0, 40, 0, 23), F(37, 12, 38, 12, 22), F(14, -18, 34, -26)], pinch: [palm, F(30, -14, 58, -26), F(58, -26, 78, -14, 16), F(34, 4, 60, 12), F(28, 16, 50, 26), F(20, 14, 54, 2)] };
+    K.blob(sets[kind], skin, 5.5); c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 3.4; if (kind === 'fist') for (const q of [-8, 5]) { c.beginPath(); c.moveTo(32, q); c.lineTo(50, q); c.stroke(); } if (kind === 'open' || kind === 'flat') for (const q of [-9, 1, 11]) { c.beginPath(); c.moveTo(32, q); c.lineTo(42, q * 1.1); c.stroke(); } c.restore(); };
+  // arm from shoulder to hand; bend picks the elbow side
+  K.arm = (sx, sy, hx, hy, o) => { const L = o.len || 330, dx = hx - sx, dy = hy - sy, d = Math.max(1, Math.hypot(dx, dy)), h = Math.sqrt(Math.max(0, (L / 2) ** 2 - (d / 2) ** 2)) * (o.bend ?? 1), ex = (sx + hx) / 2 - dy / d * h, ey = (sy + hy) / 2 + dx / d * h, w0 = o.w0 || 84, w1 = o.w1 || 58, a = Math.atan2(hy - ey, hx - ex);
+    if (!o.over) K.hand(hx, hy, o.ha ?? a, o.hs || 1.1, o.skin, o.hand, o.flip || 1);
+    const mid = wob(dense([[sx, sy], [lerp(sx, ex, .75), lerp(sy, ey, .75)], [ex, ey], [lerp(ex, hx, .25), lerp(ey, hy, .25)], [hx, hy]], false)), rr = i => lerp(w0, w1, i / (mid.length - 1)) / 2;
+    const tube = (dx, dy, e) => { c.beginPath(); mid.forEach((q, i) => { c.moveTo(q[0] + dx + rr(i) + e, q[1] + dy); c.arc(q[0] + dx, q[1] + dy, rr(i) + e, 0, TAU); }); };
+    c.fillStyle = INK; tube(1.5, 2.5, 6.5); c.fill(); c.fillStyle = o.fill; tube(0, 0, 0); c.fill(); c.save(); tube(0, 0, 0); c.clip(); if (o.in) o.in(c); c.fillStyle = 'rgba(60,20,90,.2)'; c.fillRect(-2000, -2000, 6000, 6000); c.fillStyle = o.fill; tube(-4, -12, 0); c.fill(); if (o.in) { tube(-4, -12, 0); c.clip(); o.in(c); } c.restore();
+    const ux = Math.cos(a), uy = Math.sin(a); K.shape([[hx - ux * 14 - uy * w1 * .56, hy - uy * 14 + ux * w1 * .56, 1], [hx + ux * 8 - uy * w1 * .56, hy + uy * 8 + ux * w1 * .56, 1], [hx + ux * 8 + uy * w1 * .56, hy + uy * 8 - ux * w1 * .56, 1], [hx - ux * 14 + uy * w1 * .56, hy - uy * 14 - ux * w1 * .56, 1]], { fill: o.cuff || o.fill, w: 6, sh: 0 }); if (o.over) K.hand(hx + ux * 6, hy + uy * 6, o.ha ?? a, o.hs || 1.1, o.skin, o.hand, o.flip || 1); };
+  // f.eye: open 0..1.4, f.lid: happy | tired; f.px, f.py look; f.brow: raise -1..1, f.ang: worry(+)/anger(-)
+  K.eyes = (x, y, gap, s, f, o = {}) => { for (const d of [-1, 1]) { const ex = x + d * gap, open = f.eye ?? 1, ry = 27 * s * open, rx = 20 * s * (.85 + .15 * open);
+      if (f.lid === 'happy' || open < .12) { const u = f.lid === 'happy' ? -1 : .6; K.line([[ex - 24 * s, y + 6 * s * -u], [ex - 13 * s, y + 9 * s * u], [ex, y + 15 * s * u], [ex + 13 * s, y + 9 * s * u], [ex + 24 * s, y + 6 * s * -u]], 9 * s, INK, .4); if (o.lash) K.line([[ex + d * 22 * s, y + 4 * s], [ex + d * 35 * s, y - 4 * s]], 6 * s, INK, .3); }
+      else { K.shape(K.E(ex, y, rx, ry), { fill: '#fff', w: 5.5 * s, sh: 0, in: () => { c.fillStyle = INK; const pr = (f.pr || 10.5) * s; c.beginPath(); c.arc(ex + (f.px || 0) * rx * .5, y + (f.py || 0) * ry * .5, pr, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(ex + (f.px || 0) * rx * .5 - pr * .3, y + (f.py || 0) * ry * .5 - pr * .35, pr * .34, 0, TAU); c.fill(); if (f.tear) { c.fillStyle = 'rgba(120,205,240,.85)'; c.beginPath(); c.ellipse(ex, y + ry * .95, rx, ry * .5 * f.tear, 0, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(ex + rx * .4, y - ry * .3, 4 * s, 0, TAU); c.fill(); } } });
+        K.line([[ex - rx * 1.06, y - ry * .42], [ex - rx * .68, y - ry * .84], [ex, y - ry * 1.05], [ex + rx * .68, y - ry * .84], [ex + rx * 1.06, y - ry * .42]], 9 * s, INK, .4); if (o.lash) for (const q of [0, 1]) K.line([[ex + d * rx * (.9 - q * .3), y - ry * (.6 + q * .3)], [ex + d * rx * (1.6 - q * .4), y - ry * (1.0 + q * .35)]], 6 * s, INK, .3); }
+      const by = y - 27 * s * Math.max(.9, open) - (18 + 14 * (f.brow || 0)) * s, an = (f.ang || 0) * 16 * s; K.line([[ex - d * 25 * s, by - an], [ex, by - 6 * s], [ex + d * 27 * s, by + an]], (o.bw || 11) * s, o.bc || INK, .35); } };
+  // m.open 0..1, m.smile -1..1, m.kind: scream | grit
+  K.mouth = (x, y, w, m) => { const o = m.open || 0, s = m.smile ?? .6;
+    if (m.kind === 'grit') { K.shape([[x - w, y - 16, 1], [x, y - 20], [x + w, y - 16, 1], [x + w * .9, y + 20], [x, y + 24], [x - w * .9, y + 20]], { fill: '#fff', w: 6, sh: 0 }); K.line([[x - w, y + 2], [x, y + 1], [x + w, y + 2]], 5, INK, .8); for (let i = -2; i <= 2; i++) K.line([[x + i * w * .36, y - 17], [x + i * w * .36, y + 21]], 4, INK, .8); return; }
+    if (o < .06) return K.line([[x - w, y - 14 * s], [x - w * .5, y + 6 * s], [x, y + 12 * s], [x + w * .5, y + 6 * s], [x + w, y - 14 * s]], 8.5, INK, .35);
+    const h = (m.kind === 'scream' ? 1.7 : 1) * w * (.2 + 1.05 * o), ww = w * (m.kind === 'scream' ? .82 : 1 - .18 * o), top = m.kind === 'scream' ? -h * .3 : 4 * s;
+    K.shape(m.kind === 'scream' ? [[x - ww, y + h * .3], [x - ww * .7, y - h * .35], [x, y - h * .5], [x + ww * .7, y - h * .35], [x + ww, y + h * .3], [x, y + h * .75]] : [[x - ww, y - 13 * s, 1], [x, y + 5 * s], [x + ww, y - 13 * s, 1], [x + ww * .66, y + h * .72], [x, y + h], [x - ww * .66, y + h * .72]], { fill: '#6E1430', w: 7, sh: 0, in: () => { c.fillStyle = '#EE6A78'; c.beginPath(); c.ellipse(x, y + h * (m.kind === 'scream' ? .75 : 1.02), ww * .62, h * .42, 0, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x, y + top - (m.kind === 'scream' ? h * .2 : 14), ww * 1.05, m.kind === 'scream' ? 16 : Math.min(30, 14 + h * .2), 0, 0, TAU); c.fill(); } }); };
+  K.blush = (x, y, r, a = .5) => { const g = dots(`rgba(238,86,80,${a})`, 7, 2.5); c.fillStyle = `rgba(238,86,80,${a * .35})`; c.beginPath(); c.ellipse(x, y, r, r * .72, 0, 0, TAU); c.fill(); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, r * 1.15, r * .85, 0, 0, TAU); c.fill(); };
+  // text: lines sized to fit w x h; returns the size used
+  K.text = (lines, font, x, y, w, size, col, o = {}) => { c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = o.ltr ? 'ltr' : 'rtl'; let s = size; c.font = `${o.weight || 900} ${s}px ${font}`; const m = Math.max(...lines.map(l => c.measureText(l).width)); if (m > w) { s *= w / m; c.font = `${o.weight || 900} ${s}px ${font}`; } const lh = s * (o.lh || 1.25);
+    lines.forEach((l, i) => { const yy = y + (i - (lines.length - 1) / 2) * lh; if (o.out) { c.lineJoin = 'round'; c.strokeStyle = o.oc || INK; c.lineWidth = o.out * 2; c.strokeText(l, x + (o.dx || 0), yy + (o.dy || 0)); c.strokeText(l, x, yy); } c.fillStyle = Array.isArray(col) ? col[i] : col; c.fillText(l, x, yy); }); c.restore(); return s; };
+  // speech bubble with a tail to tx, ty; kind: round | spiky
+  K.bubble = (x, y, w, h, tx, ty, o = {}) => { const n = o.kind === 'spiky' ? 26 : 22, a0 = Math.atan2(ty - y, tx - x), pts = []; for (let i = 0; i < n; i++) { const a = i / n * TAU, sp = o.kind === 'spiky', q = sp ? (i % 2 ? 1.17 + .07 * Math.sin(i * 5.1) : .96) : 1, e = 2.7, ca = Math.cos(a), sa = Math.sin(a), k = Math.pow(Math.pow(Math.abs(ca), e) + Math.pow(Math.abs(sa), e), -1 / e); pts.push([x + ca * k * q * w / 2, y + sa * k * q * h / 2, sp ? 1 : 0]); }
+    const bx = x + Math.cos(a0) * w * .3, by = y + Math.sin(a0) * h * .34, nx = -Math.sin(a0), ny = Math.cos(a0), tw = o.tw || 34, tail = tx != null && dense([[bx + nx * tw, by + ny * tw, 1], [lerp(bx, tx, .6) + nx * tw * .3 + 10, lerp(by, ty, .6) + ny * tw * .3], [tx, ty, 1], [lerp(bx, tx, .55) - nx * tw * .45 + 10, lerp(by, ty, .55) - ny * tw * .45], [bx - nx * tw, by - ny * tw, 1]]);
+    c.save(); c.translate(9, 12); c.fillStyle = 'rgba(29,24,48,.28)'; c.beginPath(); trace(dense(pts)); if (tail) trace(tail); c.fill(); c.restore(); if (tail) K.shape(tail, { raw: 1, fill: o.fill || '#fff', w: 10, sh: 0 }); K.shape(pts, { fill: o.fill || '#fff', w: 10, sh: 0 }); if (tail) { c.save(); c.beginPath(); trace(wob(dense(pts))); c.clip(); c.restore(); c.fillStyle = o.fill || '#fff'; c.beginPath(); trace([[bx + nx * (tw - 7), by + ny * (tw - 7)], [lerp(bx, tx, .45) + nx * tw * .3 + 6, lerp(by, ty, .45) + ny * tw * .3], [lerp(bx, tx, .45) - nx * tw * .3 + 6, lerp(by, ty, .45) - ny * tw * .3], [bx - nx * (tw - 7), by - ny * (tw - 7)]]); c.fill(); } };
+  // comic caption box
+  K.box = (x, y, w, h, fill = YEL, r = 0) => { c.save(); c.translate(x, y); c.rotate(r); c.fillStyle = INK; c.fillRect(-w / 2 + 11, -h / 2 + 13, w, h); K.shape([[-w / 2, -h / 2, 1], [w / 2, -h / 2 - 3, 1], [w / 2 + 2, h / 2, 1], [-w / 2 - 2, h / 2 + 2, 1]], { fill, w: 9, sh: 0 }); };
+  K.unbox = () => c.restore();
+  K.rays = (x, y, n, a0, cols, R = 2200) => { for (let i = 0; i < n; i++) { c.fillStyle = cols[i % cols.length]; c.beginPath(); c.moveTo(x, y); const a = a0 + i / n * TAU, b = a0 + (i + 1.02) / n * TAU; c.lineTo(x + R * Math.cos(a), y + R * Math.sin(a)); c.lineTo(x + R * Math.cos(b), y + R * Math.sin(b)); c.closePath(); c.fill(); } };
+  // dots that shrink from y0 to y1
+  K.fade = (col, y0, y1, g = 22, max = 15, w = 1080) => { c.fillStyle = col; const n = Math.abs(y1 - y0) / g; for (let j = 0; j <= n; j++) { const y = y0 + Math.sign(y1 - y0) * j * g, r = max * Math.pow(1 - j / n, .8); if (r < .6) continue; c.beginPath(); for (let x = (j % 2) * g; x <= w + g; x += g * 2) { c.moveTo(x + r, y); c.arc(x, y, r, 0, TAU); } c.fill(); } };
+  K.heart = (x, y, s, r = 0, col = COR) => { c.save(); c.translate(x, y); c.rotate(r); c.scale(s, s); K.shape([[0, 34, 1], [-36, 2], [-32, -26], [-12, -30], [0, -14, 1], [12, -30], [32, -26], [36, 2]], { fill: col, w: 7, sh: 6 }); c.restore(); };
+})();

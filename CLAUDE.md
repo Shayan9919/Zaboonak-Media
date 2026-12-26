@@ -19,6 +19,7 @@ log in `/tmp/media-setup.log`). Chrome is found by `tools/chrome.cjs` / `tools/c
 | `reels/` | Instagram reels, 1080×1920, one HTML page per reel; `common.css`/`common.js` hold the phone, captions and end card | `npm run reel -- <name>` → `out/reels/zaboonak-<name>-FA.mp4` + cover |
 | `reels/audio/` | Voice lines and scores per reel, already recorded | voices: `SONIOX_API_KEY=… python3 reels/make_audio.py <reel>`; scores: `make_reel_scores.py`, `make_score.py` |
 | `opening/` | The app's opening animation | `npm run opening -- out/opening 1-71` → PNG frames |
+| `sayings/` | Comic reel about Farsi sayings translated word for word, with a reusable comic drawing kit and cast | see `sayings/README.md` |
 | `signin-film/` | Painted looping film behind the sign-in buttons | `npm run signin` → `out/signin-film/<layout>/` |
 | `brand/` | Logos and app artwork (see below) | |
 | `reference/` | Finished videos the owner approved: the look to match and build on | |
