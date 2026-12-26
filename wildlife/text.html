@@ -1,0 +1,32 @@
+<!doctype html><html lang="fa"><meta charset="utf-8"><link rel="stylesheet" href="../reels/common.css">
+<style>html,body{background:transparent;width:auto;height:auto;overflow:visible}
+.s{display:inline-block;margin:8px;font-family:Vazirmatn;direction:rtl;text-align:center;font-weight:700;white-space:nowrap;line-height:1.5}
+.c{color:#FFF4DC;font-size:52px;padding:20px 46px 24px}
+.b{color:#22313A;font-size:50px;padding:20px 42px 24px}.l{direction:ltr;font-family:Manrope}.z{font-family:"Noto Sans SC","Noto Sans CJK SC","WenQuanYi Zen Hei",sans-serif}
+.f{color:#fff}
+.tag{text-align:right;color:#2B2A26;padding:30px 40px 30px;font-size:31px;line-height:1.72}.tag b{display:block;font-size:44px;color:#9C3A1E;line-height:1.5;margin-bottom:8px}.tag i{font-style:normal;color:#7A6A4C;font-weight:600}.tag u{text-decoration:none;color:#C22B2B}
+.p{width:920px;height:330px;box-sizing:border-box;padding:28px 36px;text-align:left;direction:ltr;font-family:Manrope;color:#fff;white-space:normal}
+.p .h{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:700}.p .h img{width:52px}.p .g{margin-left:auto;font-size:24px;border:2px solid rgba(63,196,206,.6);border-radius:16px;padding:6px 18px;color:#BFF3F5}
+.p .o{font-size:32px;font-weight:500;color:#A9BCC2;margin-top:20px;height:46px}.p .d{direction:rtl;text-align:right;font-family:Vazirmatn;font-size:52px;font-weight:700;line-height:1.35;height:72px;margin-top:2px}
+.p .r{display:flex;align-items:center;font-size:26px;font-weight:600;color:#3FC4CE;border:2px solid #1C8792;border-radius:18px;height:56px;padding:0 22px;margin-top:16px}
+.store{display:inline-flex;align-items:center;gap:14px;background:#081512;border:2px solid rgba(255,244,220,.28);border-radius:18px;padding:12px 26px;margin:0 10px;color:#fff;text-align:right;font-size:32px;line-height:1.2;direction:ltr}.store svg{width:40px;height:40px}.store small{display:block;font-size:19px;font-weight:500}.store b{font-family:Manrope}</style>
+<body><script>window.ENV={};</script><script src="../reels/common.js"></script><script>
+const N='\u00a0', add=(id,cls,html)=>{const d=document.createElement('div');d.innerHTML=`<div class="s ${cls}" id="${id}">${html}</div>`;document.body.append(d)};
+const cap={n1a:'اینجا، دل جنگل دانشگاهه',n1c:'و این، یه دانشجوی ایرانیه',n1e:'خیلی دور از خونه',n2a:`دورش پر از گونه${N}های مختلفه`,n2b:'هر کدوم، به یه زبون',n3a:'و این، استاده',n3b:`داره به آلمانی غرش می${N}کنه`,
+n4a:'دانشجو هیچی نفهمیده',n4b:`ولی هر چهار ثانیه، سر تکون می${N}ده`,n5a:`همه می${N}خندن`,n5b:`اون هم می${N}خنده، با ۲ ثانیه تأخیر`,n6b:'خطر! استاد سؤال پرسید',n6c:'کل گله، خشکش زد',n7a:'ولی صبر کن',n7b:'اون چیه، توی گوشش؟',n8a:'باورنکردنیه',n8c:'اون فهمید!'};
+for(const k in cap)add(k,'c',cap[k]);
+for(const [k,v] of Object.entries({de1:'Das ist doch ganz einfach!',de2:'Noch Fragen?!',de3:'Wer hat das verstanden?',es:'¿Tú entendiste algo?',fr:'Moi, j’ai rien compris !',ich:'Ich!'}))add('b_'+k,'b l',v);
+add('b_zh','b l z','我也没听懂。');add('b_ha','b','ها ها ها…');
+for(const [k,v] of Object.entries({es:'تو چیزی فهمیدی؟',fr:'من که هیچی نفهمیدم!',zh:'منم نفهمیدم',ich:'من!'}))add('f_'+k,'b f',v);
+add('tag1','tag',`<b>دانشجوی ایرانی</b><i>زیستگاه:</i> ردیف آخر<br><i>غذا:</i> چای و نودل<br><i>وضعیت:</i> <u>در خطر انقراض</u>`);
+add('tag2','tag',`<b>استاد آلمانی</b><i>زیستگاه:</i> پای تخته<br><i>غذا:</i> نمره دانشجو${N}ها`);
+const panel=(id,o,d)=>add(id,'p',`<div class="h"><img src="../brand/logo.png" alt="">Speech Mode<span class="g">German → Farsi</span></div><div class="o">${o}</div><div class="d">${d}</div><div class="r">Read aloud</div>`);
+panel('p0','Listening…','');panel('p1','Wer hat das verstanden?','');panel('p2','Wer hat das verstanden?','کی اینو فهمید؟');
+add('title','',`<span style="font-size:176px;color:#FFE9B8;line-height:1.35;font-weight:700;padding:0 20px">حیات وحش</span>`);
+add('title2','',`<span style="font-size:66px;color:#FFFFFF;padding:0 20px">این قسمت: دانشجوی ایرانی</span>`);
+add('e1','',`<img src="../brand/logo.png" style="width:250px;display:block" alt="">`);
+add('e2','',`<span style="font-size:112px;color:#fff;line-height:1.4;padding:0 20px">زبونک</span>`);
+add('e3','',`<span style="font-size:82px;color:#FFD36B;line-height:1.4;padding:0 20px">از کلاس، زنده بیا بیرون</span>`);
+add('e4','',`<div style="font-size:42px;color:#EAF7F2;line-height:1.75;padding:0 20px">هر هفته ۱۰ دقیقه رایگان<br>۷ روز امتحان رایگان</div>`);
+add('e5','',`<div style="padding:4px"><div class="store">${R.icon('apple')}<div><small>دانلود از</small><b>App Store</b></div></div><div class="store">${R.icon('play')}<div><small>دریافت از</small><b>Google Play</b></div></div></div>`);
+</script></body></html>
