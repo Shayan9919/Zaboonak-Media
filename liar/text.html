@@ -1,0 +1,29 @@
+<!doctype html><html lang="fa"><meta charset="utf-8"><link rel="stylesheet" href="../reels/common.css">
+<style>html,body{background:transparent;width:auto;height:auto;overflow:visible}
+.s{display:inline-block;margin:8px;font-family:Vazirmatn;direction:rtl;text-align:center;font-weight:700;white-space:nowrap;line-height:1.5}
+.c{color:#fff;font-size:60px;font-weight:800;padding:18px 48px 24px}
+.c i{display:block;font:600 34px/1.35 Manrope;direction:ltr;opacity:.82;margin-bottom:2px}
+.k{color:#3A2408}
+.t{color:#fff;font-size:58px;font-weight:800;padding:14px 40px 20px}
+.p{width:940px;height:350px;box-sizing:border-box;padding:28px 36px;text-align:left;direction:ltr;font-family:Manrope;color:#fff;white-space:normal}
+.p .h{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:700}.p .h img{width:52px}.p .g{margin-left:auto;font-size:24px;border:2px solid rgba(63,196,206,.6);border-radius:16px;padding:6px 18px;color:#BFF3F5}
+.p .o{font-size:31px;font-weight:500;color:#A9BCC2;margin-top:20px;height:46px}.p .d{font-size:50px;font-weight:700;line-height:1.4;margin-top:6px}.fa{direction:rtl;text-align:right;font-family:Vazirmatn}
+.store{display:inline-flex;align-items:center;gap:14px;background:#2A1712;border-radius:18px;padding:10px 24px;margin:0 8px;color:#fff;text-align:right;font-size:30px;line-height:1.2;direction:ltr;height:auto}.store svg{width:38px;height:38px}.store small{display:block;font-size:18px;font-weight:500;color:#F6E3C8}.store b{font-family:Manrope;font-size:30px}</style>
+<body><script>window.ENV={};</script><script src="../reels/common.js"></script><script>
+const N='\u00a0', add=(id,cls,html)=>{const d=document.createElement('div');d.innerHTML=`<div class="s ${cls}" id="${id}">${html}</div>`;document.body.append(d)};
+const cap={m1:`این چیه؟ مزه کفش می${N}ده!`,i1:['Allora? Che ha detto?','خب؟ چی گفت؟'],s1:['Dice che è buonissima!',`می${N}گه خیلی خوشمزه است!`],i2:['Davvero? Allora, ancora!','جدی؟ پس بازم بریزم!'],d1:['Signora, suo figlio che lavoro fa?','پسرتون چه کاره است؟'],m2:'هیچی! تا ظهر خوابه!',s2:['Dice che sono un medico!',`می${N}گه من دکترم!`],
+m3:`سبیل این آقا رو ببین!<br>عین جارو می${N}مونه!`,s3:['Dice che ha dei baffi bellissimi!',`می${N}گه سبیلتون خیلی قشنگه!`],g1:['Adesso basta!','دیگه بسه!'],m4:`به خدا، این ماکارونی<br>مزه کفش می${N}ده!`,m5:'حالا بذار از این پسره برات بگم!',i4:['Racconta, racconta!','بگو، بگو!'],s4:'مامان…'};
+for(const k in cap){const v=cap[k];add(k,'c'+(k[0]=='s'?' k':''),Array.isArray(v)?`<i>${v[0]}</i>${v[1]}`:v)}
+for(const [i,n] of ['۱','۲','۳'].entries())add('lie'+(i+1),'t','دروغ شماره '+n);
+const panel=(id,o,ofa,d,dfa)=>add(id,'p',`<div class="h"><img src="../brand/logo.png" alt="">Two-Way Conversation<span class="g">Italian ⇄ Farsi</span></div><div class="o ${ofa?'fa':''}">${o}</div><div class="d ${dfa?'fa':''}">${d}</div>`);
+panel('p0','Listening…',0,'',0);
+panel('p1',`به خدا، این ماکارونی مزه کفش می${N}ده!`,1,'Giuro, questa pasta sa di scarpa!',0);
+panel('p2','Finalmente! È la ricetta di mia suocera. La odio anch’io!',0,'بالاخره! این دستور مادرشوهرمه.',1);
+panel('p3','Finalmente! È la ricetta di mia suocera. La odio anch’io!',0,'بالاخره! این دستور مادرشوهرمه.<br>خودمم ازش متنفرم!',1);
+add('title','',`<span style="font-size:96px;color:#FFF3DC;line-height:1.35;font-weight:900;padding:0 24px">مترجم دروغگو</span>`);
+add('e1','',`<img src="../brand/logo.png" style="width:220px;display:block" alt="">`);
+add('e2','',`<span style="font-size:108px;color:#2A1712;line-height:1.35;font-weight:900;padding:0 20px">زبونک</span>`);
+add('e3','',`<span style="font-size:80px;color:#C22A22;line-height:1.4;font-weight:900;padding:0 20px">راستش رو می${N}گه!</span>`);
+add('e4','',`<div style="font-size:40px;color:#4A3328;line-height:1.7;padding:0 20px">هر هفته ۱۰ دقیقه رایگان<br>۷ روز امتحان رایگان</div>`);
+add('e5','',`<div style="padding:4px"><div class="store">${R.icon('apple')}<div><small>دانلود از</small><b>App Store</b></div></div><div class="store">${R.icon('play')}<div><small>دریافت از</small><b>Google Play</b></div></div></div>`);
+</script></body></html>
