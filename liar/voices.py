@@ -1,0 +1,60 @@
+"""Trims and quickens the recorded lines and lays the whole film out in time: change a gap here and picture, words and sound all follow.
+voices/raw/*.wav -> voices/cut/*.wav, work/data.txt (times and mouth opening for film.cpp), work/plan.json (for sound.py)"""
+import json
+from pathlib import Path
+import numpy as np, soundfile as sf
+from scipy.signal import butter, resample_poly, sosfilt
+HERE = Path(__file__).resolve().parent; H = HERE / 'voices'; SR = 48000
+(H / 'cut').mkdir(exist_ok=True); (HERE / 'work').mkdir(exist_ok=True)
+filt = lambda x, f, k: sosfilt(butter(2, f, k, fs=SR, output='sos'), x)
+SPEED = dict(a2=1.2, i3=1.15, m1=1.04, l1=1, s4=1, end=1.02)       # everything else is quickened by 1.15
+
+
+def quicker(x, r):                                       # overlap-add, keeps the pitch
+    if r == 1: return x
+    n, hop = 1920, 480; w = np.hanning(n); m = int(len(x) / r); y = np.zeros(m + n * 2); g = np.zeros_like(y); prev = None
+    for k in range(0, m, hop):
+        a = int(k * r); best = a
+        if prev is not None:
+            c = range(max(0, a - 400), min(len(x) - n, a + 400), 8); best = max(c, key=lambda q: float(np.dot(x[q:q + hop * 2], prev[:hop * 2])), default=a)
+        s = x[best:best + n]
+        if len(s) < n: break
+        y[k:k + n] += s * w; g[k:k + n] += w; prev = x[best + hop:best + hop + n]
+        if len(prev) < hop * 2: break
+    return (y / np.maximum(g, .05))[:m]
+
+
+def tighten(x, keep=.16):                                # trims the ends and shortens long pauses
+    e = np.sqrt(np.convolve(x ** 2, np.ones(960) / 960, 'same')); idx = np.where(e > e.max() * .04)[0]; out, a = [], max(0, idx[0] - 1000)
+    for i, j in zip(idx[:-1], idx[1:]):
+        if j - i > SR * keep * 1.6: h = int(SR * keep / 2); out.append(x[a:i + h] * np.r_[np.ones(i + h - a - 200), np.linspace(1, 0, 200)]); a = j - h
+    out.append(x[a:idx[-1] + 3000]); return np.concatenate(out)
+
+
+clips = {}
+for p in sorted((H / 'raw').glob('*.wav')):
+    x, sr = sf.read(p); x = x.mean(1) if x.ndim > 1 else x; s = p.stem; x = filt(resample_poly(x, SR, sr), 75, 'high')
+    x = quicker(tighten(x, .30 if s[0] == 's' else .16), SPEED.get(s, 1.15)); x = x * .13 / np.sqrt((x[np.abs(x) > .02 * np.abs(x).max()] ** 2).mean())
+    y = np.tanh(x * 1.05); y[:300] *= np.linspace(0, 1, 300); y[-1800:] *= np.linspace(1, 0, 1800); clips[s] = y; sf.write(H / 'cut' / f'{s}.wav', y, SR)
+
+# ---- the film in order: (line, gap after the line before it). K holds the moments that are not lines
+at, K, t = {}, {}, 0.
+def say(name, gap=.12):
+    global t; t += gap; at[name] = round(t, 3); t += len(clips[name]) / SR
+def mark(name, gap=0.):
+    global t; t += gap; K[name] = round(t, 3)
+say('m1', .30); mark('turn', .1); say('i1', .5)
+mark('son1', .1); say('s1', .3); mark('lie1', .08); mark('more', .75); say('i2', .1); mark('pile', .05)
+mark('dad', 1.0); say('d1', .15); mark('lazy', .05); say('m2', .1); mark('son2', .1); say('s2', .15); mark('lie2', .05)
+mark('broom', .75); say('m3', .1); mark('son3', .1); say('s3', .15); mark('lie3', .03)
+mark('sus', 1.35); say('g1', .45); mark('slam', .03); mark('phone', .55); say('m4', .1); say('a1', .15)
+mark('freeze', .1); mark('roll', 1.0); mark('cat', 1.3)
+mark('truth', 1.65); say('i3', .1); mark('meaning', 0.); say('a2', .1)
+mark('friends', .25); say('m5', .25); say('i4', .1); mark('crush', .1); say('l1', .05); mark('ball', .1); say('s4', .35)
+mark('end', .45); say('end', .9); mark('total', 2.7)
+out = [f'k {n} {v}' for n, v in K.items()]; f = SR // 30
+for n, a in at.items():
+    x = clips[n]; v = np.array([np.sqrt((x[i:i + f] ** 2).mean()) for i in range(0, len(x), f)]); v = np.clip(v / np.percentile(v, 92), 0, 1) ** .8
+    out.append(f'v {n} {a} {len(x) / SR:.3f} ' + ' '.join(f'{q:.2f}' for q in v))
+(HERE / 'work/data.txt').write_text('\n'.join(out) + '\n'); (HERE / 'work/plan.json').write_text(json.dumps(dict(at=at, K=K, dur={n: round(len(x) / SR, 3) for n, x in clips.items()}), indent=1))
+print({n: (a, round(a + len(clips[n]) / SR, 2)) for n, a in at.items()}); print(K)
