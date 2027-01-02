@@ -115,7 +115,7 @@ whoosh(K['street'] + .35, 1.1, .22, 200, 2200)
 n = int(1.2 * SR); put(norm(band(n, 150, 1400)) * (np.linspace(.3, 1, n) * (.6 + .4 * np.sin(np.arange(n) / SR * 60)))[:, None], K['roll'] + .1, .11); whoosh(K['jump'] - .1, .5, .26, 500, 4500); thud(K['land'], .62, 55, .45); crumple(K['land'], .3, .2)
 # wind in an empty shop, and the samovar
 n = int((K['hug'] - K['empty'] + .2) * SR); u = np.arange(n) / SR; put(norm(band(n, 300, 900)) * (np.sin(np.pi * u / u[-1]) * (.6 + .4 * np.sin(u * 4)))[:, None], K['empty'], .09); [crumple(K['empty'] + .25 + i * .6, .2, .09) for i in range(3)]
-n = int((K['phone'] - K['hug']) * SR); u = np.arange(n) / SR; put(norm(band(n, 2500, 8000)) * ((u / u[-1]) ** 2)[:, None], K['hug'], .05); [thud(K['hug'] + .1 + o + i * .42, .3, 50, .2) for i in range(4) for o in (0, .14)]
+n = int((K['phone'] - K['hug']) * SR); u = np.arange(n) / SR; put(norm(band(n, 500, 1800)) * (np.sin(np.pi * u / u[-1]) ** 2)[:, None], K['hug'], .025); [thud(K['hug'] + .1 + o + i * .42, .3, 50, .2) for i in range(4) for o in (0, .14)]
 whoosh(K['hug'] - .05, .35, .2); ding(K['phone'] + .12, .15); [ding(at[q] - .16, .07) for q in ('pd', 'ps', 'pi')]; whoosh(K['tell'], .3, .1)
 for i in range(46): (i % 2 == 0) and whoosh(K['pay'] + .05 + i * .045, .22, .05, 1200, 6000)
 coins(K['pay'] + .3, 30, .025); clink(K['pay'] + .15, .08, 2093)                       # ka-ching
