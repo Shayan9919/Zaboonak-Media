@@ -1,0 +1,28 @@
+<!doctype html><html lang="fa"><meta charset="utf-8"><link rel="stylesheet" href="../reels/common.css">
+<style>html,body{background:transparent;width:auto;height:auto;overflow:visible}
+.s{display:inline-block;margin:8px;font-family:Vazirmatn;direction:rtl;text-align:center;font-weight:700;white-space:nowrap;line-height:1.5}
+.c{color:#fff;font-size:62px;font-weight:800;padding:18px 48px 24px}
+.c i{display:block;font:600 36px/1.35 Manrope;direction:ltr;opacity:.88;margin-bottom:2px}
+.p{width:940px;height:330px;box-sizing:border-box;padding:28px 36px;text-align:left;direction:ltr;font-family:Manrope;color:#fff;white-space:normal}
+.p .h{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:700}.p .h img{width:52px}.p .l{margin-left:auto;font-size:24px;border:2px solid rgba(63,196,206,.6);border-radius:16px;padding:6px 18px;color:#BFF3F5}
+.p .o{font:600 38px/1.5 Vazirmatn;direction:rtl;text-align:right;color:#A9BCC2;margin-top:12px;height:58px}.p .d{font-size:74px;font-weight:800;line-height:1.4;margin-top:4px}
+.store{display:inline-flex;align-items:center;gap:14px;background:#1B2733;border-radius:18px;padding:10px 24px;margin:0 8px;color:#fff;text-align:right;font-size:30px;line-height:1.2;direction:ltr;height:auto}.store svg{width:38px;height:38px}.store small{display:block;font-size:18px;font-weight:500;color:#CFE3E6}.store b{font-family:Manrope;font-size:30px}</style>
+<body><script>window.ENV={};</script><script src="../reels/common.js"></script><script>
+const N='\u00a0', add=(id,cls,html)=>{const d=document.createElement('div');d.innerHTML=`<div class="s ${cls}" id="${id}">${html}</div>`;document.body.append(d)};
+const cap={g1:["Madame… C'est quoi, ÇA ?!",'خانم… این چیه؟!'],n1:'سبزی قورمه ست، مادر!',g2:['Et ça ?!','این چی؟!'],n2:'کشکه!',g3:['Et… ÇA ?!','این… یکی چی؟!'],n3:'ترشیه! هفت ساله ست!',n4:'وایسا، هنوز مونده!',g4:["Mais… c'est pas possible !",'مگه می'+N+'شه آخه؟!'],
+n5:'دست نزن! داغه!',g5:['Tout est confisqué !','همه ش ضبط می'+N+'شه!'],g6:['Oh… comme ma mamie…','عین مامان بزرگ خودم…'],n7:'گریه نکن مادر، بیا بخور!',g7:['Oh là là là là !','وای وای وای وای!'],c1:['Ancora, nonna!','بازم، مامان بزرگ!'],c2:['¡Más, abuela, más!','بیشتر، مامان بزرگ، بیشتر!'],c3:['Mehr, Oma!','بازم بده، مامان بزرگ!'],
+k1:'مامان بزرگ! پس غذای من کو؟!',n8:'یه دونه لوبیا مونده، مادر!'};
+for(const k in cap){const v=cap[k];add(k,'c',Array.isArray(v)?`<i>${v[0]}</i>${v[1]}`:v)}
+const panel=(id,l,d)=>add(id,'p',`<div class="h"><img src="../brand/logo.png" alt="">Two-Way Conversation<span class="l">Farsi ⇄ ${l}</span></div><div class="o">اینا غذای نوه مه! بچه م لاغر شده!</div><div class="d" style="font-size:47px;line-height:1.32;margin-top:10px">${d}</div>`);
+panel('p0','French','');panel('pf','French',"C'est à manger, pour mon petit-fils ! Il est devenu tout maigre !");
+add('title','',`<span style="font-size:70px;color:#1B2733;line-height:1.35;font-weight:900;padding:0 12px">وقتی مامان بزرگ با<br>چمدون میاد فرانسه…</span>`);
+add('douane','','<span style="font:800 96px/1.25 Manrope;color:#fff;direction:ltr;letter-spacing:6px;padding:0 12px">DOUANE</span>');
+add('stamp','','<span style="font:800 92px/1.2 Manrope;color:#C4222B;direction:ltr;letter-spacing:3px;padding:0 10px">CONFISQUÉ</span>');
+add('torshi','','<span style="font-size:58px;color:#7A2230;line-height:1.3;font-weight:900;padding:0 8px">ترشی</span>');
+add('e1','','<img src="../brand/logo.png" style="width:210px;display:block" alt="">');
+add('e2','','<span style="font-size:112px;color:#1B2733;line-height:1.35;font-weight:900;padding:0 20px">زبونک</span>');
+add('e3','','<span style="font-size:74px;color:#1B2733;line-height:1.4;font-weight:900;padding:0 20px">با زبونک، مامان بزرگ هم</span>');
+add('e6','',`<span style="font-size:74px;color:#B3261E;line-height:1.4;font-weight:900;padding:0 20px">فرانسوی حرف می${N}زنه!</span>`);
+add('e4','','<div style="font-size:46px;color:#33454F;line-height:1.7;padding:0 20px">هر هفته دقیقه رایگان دریافت کن<br>۷ روز امتحان رایگان</div>');
+add('e5','',`<div style="padding:4px"><div class="store">${R.icon('apple')}<div><small>دانلود از</small><b>App Store</b></div></div><div class="store">${R.icon('play')}<div><small>دریافت از</small><b>Google Play</b></div></div></div>`);
+</script></body></html>
