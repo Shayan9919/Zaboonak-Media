@@ -1,0 +1,30 @@
+<!doctype html><html lang="fa"><meta charset="utf-8"><link rel="stylesheet" href="../reels/common.css">
+<style>html,body{background:transparent;width:auto;height:auto;overflow:visible}
+.s{display:inline-block;margin:8px;font-family:Vazirmatn;direction:rtl;text-align:center;font-weight:700;white-space:nowrap;line-height:1.5}
+.c{color:#fff;font-size:62px;font-weight:800;padding:18px 48px 24px}
+.c i{display:block;font:600 36px/1.35 Manrope;direction:ltr;opacity:.88;margin-bottom:2px}
+.p{width:940px;height:330px;box-sizing:border-box;padding:28px 36px;text-align:left;direction:ltr;font-family:Manrope;color:#fff;white-space:normal}
+.p .h{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:700}.p .h img{width:52px}.p .l{margin-left:auto;font-size:24px;border:2px solid rgba(63,196,206,.6);border-radius:16px;padding:6px 18px;color:#BFF3F5}
+.p .o{font:600 38px/1.5 Vazirmatn;direction:rtl;text-align:right;color:#A9BCC2;margin-top:12px;height:58px}.p .d{font-size:74px;font-weight:800;line-height:1.4;margin-top:4px}
+.store{display:inline-flex;align-items:center;gap:14px;background:#1B2733;border-radius:18px;padding:10px 24px;margin:0 8px;color:#fff;text-align:right;font-size:30px;line-height:1.2;direction:ltr;height:auto}.store svg{width:38px;height:38px}.store small{display:block;font-size:18px;font-weight:500;color:#CFE3E6}.store b{font-family:Manrope;font-size:30px}</style>
+<body><script>window.ENV={};</script><script src="../reels/common.js"></script><script>
+const N='\u00a0', add=(id,cls,html)=>{const d=document.createElement('div');d.innerHTML=`<div class="s ${cls}" id="${id}">${html}</div>`;document.body.append(d)};
+const cap={g1:['Was kostet das?','این چنده؟'],a1:'قابل نداره!',g2:['Oh! Danke!','عه! مرسی!'],a2:'پولش… پولش چی شد؟!',s1:['¿Y los pistachos?',`پسته${N}ها چند؟`],a3:'قابل… نداره!',s2:['¡Ay, qué amable! ¡Gracias!','وای، چه مهربون! مرسی!'],
+a4:'قابل نداره! قابل نداره!',a5:'قابلی نداره، بفرما!',a6:'اونم… قابل نداره…',w1:['Kommt schnell! Hier ist alles gratis!','بدویید! اینجا همه چی مجانیه!'],i1:['Mamma mia, che bel tappeto!','به به، چه فرش قشنگی!'],a7:'وای! قابل نداره!',h1:['Und der Samowar?','سماور چی؟'],a8x:'قا… قا… قابِـ…',a8y:`هجده یورو می${N}شه!`,
+o1:['Aaaah! 18 Euro!','آهااان! هجده یورو!'],a9:'آخیش!',a10:'داداش، حساب ما چقدر شد؟',g3:'قابل نداره!',a11:'نه! نه! جونِ من!<br>بذار حساب کنم!'};
+for(const k in cap){const v=cap[k];add(k,'c',Array.isArray(v)?`<i>${v[0]}</i>${v[1]}`:v)}
+const panel=(id,l,d)=>add(id,'p',`<div class="h"><img src="../brand/logo.png" alt="">Two-Way Conversation<span class="l">Farsi ⇄ ${l}</span></div><div class="o">هجده یورو می${N}شه!</div><div class="d">${d}</div>`);
+panel('p0','German','');panel('pd','German','Das macht 18 Euro!');panel('ps','Spanish','¡Son 18 euros!');panel('pi','Italian','Sono 18 euro!');
+add('title','',`<span style="font-size:74px;color:#1B2733;line-height:1.35;font-weight:900;padding:0 12px">وقتی تو آلمان<br>تعارف می${N}کنی…</span>`);
+add('sign','','<span style="font-size:92px;color:#FFE9B8;line-height:1.35;font-weight:900;padding:0 12px">بقالی آقا رضا</span>');
+add('sign2','','<span style="font:800 40px/1.3 Manrope;color:#FFE9B8;direction:ltr;padding:0 12px">Persischer Laden</span>');
+add('later','','<span style="font-size:70px;color:#1B2733;line-height:1.4;font-weight:900;padding:0 20px">همون شب…</span>');
+add('tag','','<span style="font-size:58px;color:#1B2733;line-height:1.3;font-weight:900;padding:0 8px">۱۸ €</span>');
+add('bill','','<span style="font:800 44px/1.3 Manrope;color:#1B2733;direction:ltr;padding:0 8px">Rechnung</span>');
+add('e1','','<img src="../brand/logo.png" style="width:210px;display:block" alt="">');
+add('e2','','<span style="font-size:112px;color:#1B2733;line-height:1.35;font-weight:900;padding:0 20px">زبونک</span>');
+add('e3','','<span style="font-size:74px;color:#1B2733;line-height:1.4;font-weight:900;padding:0 20px">تعارف رو بذار کنار،</span>');
+add('e6','','<span style="font-size:74px;color:#B3261E;line-height:1.4;font-weight:900;padding:0 20px">حرفت رو با زبونک بزن!</span>');
+add('e4','','<div style="font-size:46px;color:#33454F;line-height:1.7;padding:0 20px">هر هفته دقیقه رایگان دریافت کن<br>۷ روز امتحان رایگان</div>');
+add('e5','',`<div style="padding:4px"><div class="store">${R.icon('apple')}<div><small>دانلود از</small><b>App Store</b></div></div><div class="store">${R.icon('play')}<div><small>دریافت از</small><b>Google Play</b></div></div></div>`);
+</script></body></html>
